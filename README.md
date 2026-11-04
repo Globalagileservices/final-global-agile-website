@@ -18,15 +18,32 @@ Open http://127.0.0.1:8080. Stop the previous server with Ctrl+C first. Use `pyt
 - Get Dispatched opens the staggered menu. Start carrier verification opens `/verification/` directly.
 - Company name and DOT are entered first. The backend calls the **same owner's Google Apps Script** as the original website, with only `?dot=...`. It does not send company name or email to Google.
 - Only DOT, MC and address are displayed as lookup results. The returned legal business name and DOT populate the account form. Source phone, owner and email data are never sent to the browser.
-- Create Account requires the customer's email. The server saves a new independent account from the stored lookup record, not client-provided business fields. A short-lived HttpOnly cookie binds this step to the lookup. Duplicate submissions from that browser are idempotent; another browser cannot claim an existing account by entering its email.
+- Create Account requires the customer's email and a 12–128 character password. The password is stored as a salted PBKDF2-SHA256 hash with 600,000 iterations. The server sends a six-digit email code and stores a pending registration; no active account or session exists at this stage.
+- The code expires in 10 minutes, allows five incorrect attempts, and is tied to this browser's HttpOnly registration cookie. Resend has a 60-second cooldown, invalidates the previous code and is limited to five emails per hour per email address. Only an HMAC digest of the code is stored.
+- A correct code atomically creates the account, marks its email verified and opens a 24-hour HttpOnly session. Replay of the code fails. Public DOT data does not prove ownership of a carrier; it does not grant administrative privileges.
 - Accounts are persisted to `.gas-data/gas.sqlite3` on the computer running the server. This data is ignored by Git and is not served over HTTP. It is independent of the existing Polsia database.
-- This step creates an account record with **email unverified**. It does not sign the customer in, prove that they own the carrier, or send an email. Email confirmation, passwordless sign-in and dashboards are subsequent work. No verified identity or privileged access is granted from a public DOT lookup.
+- Existing email-only records from the earlier preview stay inactive. Completing email-code verification is required before one can receive a password and session. Existing active accounts cannot be claimed through the registration form. A separate returning-user login/reset UI and carrier dashboards are outside this registration step.
+
+## Configure verification emails
+
+Use the SMTP settings and verified sender from your existing email service:
+
+```bash
+python configure_email.py
+python server.py
+```
+
+The setup prompts locally for the SMTP host, port, username, verified sender email and hidden SMTP/app password. It saves settings with file mode 0600 under the ignored `.gas-data/` directory. Never put these credentials in Git or chat. SMTP port 587 uses STARTTLS; port 465 uses implicit TLS. The setup itself does not send an email.
+
+Alternatively set `GAS_SMTP_HOST`, `GAS_SMTP_PORT`, `GAS_SMTP_USER`, `GAS_SMTP_PASSWORD` and `GAS_EMAIL_FROM` in the server environment. Environment values override local settings. Without working sender configuration, registration reports an error and does not claim that a code was sent or activate an account. No codes are printed to the terminal or returned by the API.
+
+The existing Polsia site's email proxy requires private Polsia configuration that is not supplied in this independent repository. It is not silently reused here. Real email delivery must be checked after the sender is configured.
 
 Internet access is required for the lookup, external video and fonts. Lookup outages and missing records show errors; no sample carrier records or fake successful account messages are used.
 
 ## Deployment configuration
 
-This is a local preview backend. Do not expose the local database/server as a production authentication service. Before deployment, configure durable storage and email confirmation/sign-in, serve behind HTTPS, and set `GAS_PUBLIC_ORIGIN` to the exact HTTPS website origin. This also enables Secure cookies. `GAS_DATABASE_PATH` can select the persistent SQLite location. The default bind address is loopback.
+This is a local preview backend. Before production deployment, configure durable storage, returning-user login/recovery and the sender; run behind a production HTTPS server and set `GAS_PUBLIC_ORIGIN` to the exact HTTPS website origin. This also enables Secure cookies. `GAS_DATABASE_PATH` can select the persistent SQLite location. The default bind address is loopback. Keep the database and `auth.key` private and back them up together.
 
 ## Checks
 
@@ -34,4 +51,4 @@ This is a local preview backend. Do not expose the local database/server as a pr
 python -m unittest discover -s tests -v
 ```
 
-These tests exercise the real HTTP handlers and database against a mocked upstream, including data filtering, invalid inputs, expiry, cross-origin requests, duplicate accounts and lookup failures. They do not create live accounts or send emails. Live Google Script availability still needs a check on the device/network running the preview.
+These tests exercise the real HTTP handlers and database with a mocked lookup and mailbox, including password hashing, activation gates, incorrect/expired/replayed codes, resend, delivery failure, sessions, legacy migration, data filtering and lookup failures. They do not create live accounts or send real emails. Live Google Script and SMTP delivery still need checks on the device/network running the preview.

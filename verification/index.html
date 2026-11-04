@@ -14,7 +14,7 @@
 <p class="eyebrow">GLOBAL AGILE SERVICES / CARRIER ONBOARDING</p>
 <h1 id="page-title">YOUR NEXT<br>LOAD STARTS<br><em>HERE.</em></h1>
 <p class="intro-copy">Find your carrier record. Confirm the details. Create your account.</p>
-<ol class="steps" aria-label="Registration progress"><li id="step-one" aria-current="step"><span>01</span> Find your carrier</li><li id="step-two"><span>02</span> Create an account</li></ol>
+<ol class="steps" aria-label="Registration progress"><li id="step-one" aria-current="step"><span>01</span> Find your carrier</li><li id="step-two"><span>02</span> Create an account</li><li id="step-three"><span>03</span> Verify your email</li></ol>
 </section>
 <section class="workspace" aria-labelledby="form-title">
 <div id="lookup-panel">
@@ -36,13 +36,21 @@
 <label for="account-company">Business name</label><input id="account-company" readonly autocomplete="off">
 <label for="account-dot">USDOT number</label><input id="account-dot" readonly autocomplete="off">
 <label for="email">Email address</label><input id="email" type="email" name="email" required autocomplete="email" maxlength="254" placeholder="you@company.com">
+<label for="password">Password</label><input id="password" type="password" name="password" required autocomplete="new-password" minlength="12" maxlength="128" aria-describedby="password-hint" placeholder="Choose a strong password"><p class="hint" id="password-hint">Use 12 to 128 characters. Your account opens after you verify your email.</p>
 <button id="account-button" type="submit">CREATE ACCOUNT <span aria-hidden="true">↗</span></button>
 </form></div>
+</div>
+<div id="code-panel" hidden>
+<p class="eyebrow">03 / VERIFY YOUR EMAIL</p><h2 id="code-title" tabindex="-1">CHECK YOUR<br><em>INBOX.</em></h2>
+<p class="supporting" id="code-copy"></p>
+<form id="code-form"><label for="email-code">Verification code</label><input id="email-code" name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" minlength="6" maxlength="6" required aria-describedby="code-hint" placeholder="6-digit code"><p class="hint" id="code-hint">The code expires in 10 minutes. Check your spam folder if needed.</p><button id="confirm-button" type="submit">VERIFY &amp; OPEN ACCOUNT <span aria-hidden="true">↗</span></button></form>
+<button id="resend-button" class="text-button" type="button">Resend code</button>
+<button id="edit-email" class="text-button" type="button">Change email or password</button>
 </div>
 <div id="success-panel" hidden>
 <p class="eyebrow">ACCOUNT CREATED</p><h2 id="success-title" tabindex="-1">YOU'RE<br><em>ON BOARD.</em></h2>
 <p class="supporting" id="success-copy"></p>
-<p class="hint">Your account has been saved. Your email address has not yet been verified.</p>
+<p class="hint">Your email is verified and your account is active. You are signed in.</p>
 <a class="primary-link" href="/">BACK TO HOME <span aria-hidden="true">↗</span></a>
 </div>
 <p id="form-status" role="status" aria-live="polite"></p><p id="form-error" role="alert" hidden></p>

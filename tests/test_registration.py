@@ -7,6 +7,7 @@ import unittest
 from http.server import ThreadingHTTPServer
 from pathlib import Path
 from unittest.mock import patch
+from auth_support import check_password, EmailUnavailable
 
 import server
 
@@ -15,6 +16,8 @@ class RegistrationTests(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
         self.calls = []
+        self.sent = []
+        self.password = "Testing!Password!123"
         self.record = {'businessName': 'Example Carrier LLC', 'dotNumber': '1234567',
                        'mcNumber': 'MC123456', 'address': '10 Main St, Austin, TX 78701'}
 
@@ -22,7 +25,7 @@ class RegistrationTests(unittest.TestCase):
             self.calls.append(dot)
             return dict(self.record, dotNumber=dot)
 
-        self.app = server.Application(Path(self.temp.name) / 'test.sqlite3', lookup)
+        self.app = server.Application(Path(self.temp.name) / 'test.sqlite3', lookup, lambda email, code: self.sent.append((email, code)))
         self.http = ThreadingHTTPServer(('127.0.0.1', 0), server.handler_for(self.app))
         self.thread = threading.Thread(target=self.http.serve_forever, daemon=True)
         self.thread.start()
@@ -43,7 +46,9 @@ class RegistrationTests(unittest.TestCase):
                        body=json.dumps(payload) if payload is not None else None, headers=headers)
         response = client.getresponse()
         body = response.read()
-        result = response.status, body, dict(response.getheaders())
+        response_headers = dict(response.getheaders())
+        response_headers['_cookies'] = [value for name, value in response.getheaders() if name.lower() == 'set-cookie']
+        result = response.status, body, response_headers
         client.close()
         return result
 
@@ -57,17 +62,27 @@ class RegistrationTests(unittest.TestCase):
         result, cookie = self.verify()
         self.assertEqual(result['carrier'], self.record)
         status, body, _ = self.request('/api/carrier/accounts',
-                                      {'email': 'owner@example.com', 'businessName': 'FORGED',
+                                      {'email': 'owner@example.com', 'password': self.password, 'businessName': 'FORGED',
                                        'dotNumber': '9999999'}, cookie)
+        self.assertEqual(status, 202)
+        self.assertTrue(json.loads(body)['pending'])
+        with self.app.connect() as db:
+            self.assertEqual(db.execute('SELECT count(*) FROM accounts').fetchone()[0], 0)
+            encoded, digest = db.execute('SELECT password_hash, code_hash FROM pending_signups').fetchone()
+        self.assertNotIn(self.password, encoded)
+        self.assertNotEqual(digest, self.sent[-1][1])
+        self.assertTrue(check_password(self.password, encoded))
+        self.assertFalse(check_password('wrong-password', encoded))
+        status, body, headers = self.request('/api/carrier/confirm-email', {'code': self.sent[-1][1]}, cookie)
         self.assertEqual(status, 201)
-        self.assertFalse(json.loads(body)['emailVerified'])
+        self.assertTrue(json.loads(body)['emailVerified'])
         with self.app.connect() as db:
             row = db.execute('SELECT business_name, dot_number, email, email_verified FROM accounts').fetchone()
-        self.assertEqual(row, ('Example Carrier LLC', '1234567', 'owner@example.com', 0))
+        self.assertEqual(row, ('Example Carrier LLC', '1234567', 'owner@example.com', 1))
         self.assertEqual(self.calls, ['1234567'])
 
     def test_cannot_create_account_without_verification(self):
-        self.assertEqual(self.request('/api/carrier/accounts', {'email': 'owner@example.com'})[0], 403)
+        self.assertEqual(self.request('/api/carrier/accounts', {'email': 'owner@example.com', 'password': self.password})[0], 403)
 
     def test_invalid_dot_does_not_call_script(self):
         self.assertEqual(self.request('/api/carrier/verify', {'dotNumber': 'bad'})[0], 400)
@@ -75,16 +90,18 @@ class RegistrationTests(unittest.TestCase):
 
     def test_expired_and_tampered_cookies_rejected(self):
         _, cookie = self.verify()
-        self.assertEqual(self.request('/api/carrier/accounts', {'email': 'owner@example.com'}, cookie+'bad')[0], 403)
+        self.assertEqual(self.request('/api/carrier/accounts', {'email': 'owner@example.com', 'password': self.password}, cookie+'bad')[0], 403)
         with self.app.connect() as db:
             db.execute('UPDATE verifications SET expires_at = ?', (int(time.time())-1,))
-        self.assertEqual(self.request('/api/carrier/accounts', {'email': 'owner@example.com'}, cookie)[0], 403)
+        self.assertEqual(self.request('/api/carrier/accounts', {'email': 'owner@example.com', 'password': self.password}, cookie)[0], 403)
 
     def test_duplicate_request_idempotent_but_existing_email_not_claimed(self):
         _, cookie = self.verify()
-        payload = {'email': 'owner@example.com'}
-        self.assertEqual(self.request('/api/carrier/accounts', payload, cookie)[0], 201)
-        self.assertEqual(self.request('/api/carrier/accounts', payload, cookie)[0], 201)
+        payload = {'email': 'owner@example.com', 'password': self.password}
+        self.assertEqual(self.request('/api/carrier/accounts', payload, cookie)[0], 202)
+        self.assertEqual(self.request('/api/carrier/accounts', payload, cookie)[0], 202)
+        self.assertEqual(len(self.sent), 1)
+        self.assertEqual(self.request('/api/carrier/confirm-email', {'code': self.sent[-1][1]}, cookie)[0], 201)
         _, other_cookie = self.verify()
         self.assertEqual(self.request('/api/carrier/accounts', payload, other_cookie)[0], 409)
         with self.app.connect() as db:
@@ -103,6 +120,84 @@ class RegistrationTests(unittest.TestCase):
         self.assertEqual(self.request('/api/carrier/verify', {'dotNumber': '1234567'})[0], 502)
         with self.app.connect() as db:
             self.assertEqual(db.execute('SELECT count(*) FROM verifications').fetchone()[0], 0)
+
+    def start_pending(self):
+        _, cookie = self.verify()
+        status, body, _ = self.request('/api/carrier/accounts', {'email': 'owner@example.com', 'password': self.password}, cookie)
+        self.assertEqual(status, 202)
+        self.assertNotIn(self.sent[-1][1], body.decode())
+        return cookie
+
+    def test_missing_or_weak_password_rejected(self):
+        _, cookie = self.verify()
+        for payload in [{'email': 'owner@example.com'}, {'email': 'owner@example.com', 'password': 'short'}]:
+            self.assertEqual(self.request('/api/carrier/accounts', payload, cookie)[0], 400)
+        self.assertEqual(self.sent, [])
+
+    def test_session_requires_confirmed_code_and_replay_is_rejected(self):
+        cookie = self.start_pending()
+        self.assertEqual(self.request('/api/carrier/me', cookie=cookie)[0], 401)
+        status, body, headers = self.request('/api/carrier/confirm-email', {'code': self.sent[-1][1]}, cookie)
+        self.assertEqual(status, 201)
+        session_cookie = next(value for value in headers['_cookies'] if value.startswith('gas_session='))
+        self.assertIn('HttpOnly', session_cookie)
+        self.assertIn('SameSite=Strict', session_cookie)
+        self.assertEqual(self.request('/api/carrier/me', cookie=session_cookie.split(';')[0])[0], 200)
+        self.assertNotIn(self.password, body.decode())
+        self.assertEqual(self.request('/api/carrier/confirm-email', {'code': self.sent[-1][1]}, cookie)[0], 403)
+
+    def test_wrong_codes_lock_after_five_attempts(self):
+        cookie = self.start_pending()
+        correct = self.sent[-1][1]
+        wrong = '000000' if correct != '000000' else '999999'
+        for _ in range(5):
+            self.assertEqual(self.request('/api/carrier/confirm-email', {'code': wrong}, cookie)[0], 400)
+        self.assertEqual(self.request('/api/carrier/confirm-email', {'code': correct}, cookie)[0], 429)
+        with self.app.connect() as db:
+            self.assertEqual(db.execute('SELECT count(*) FROM accounts').fetchone()[0], 0)
+
+    def test_expired_code_and_resend_invalidates_old_code(self):
+        cookie = self.start_pending()
+        old = self.sent[-1][1]
+        self.assertEqual(self.request('/api/carrier/resend-code', {}, cookie)[0], 429)
+        with self.app.connect() as db:
+            db.execute('UPDATE pending_signups SET expires_at=?, last_sent=?', (int(time.time())-1, int(time.time())-61))
+            db.execute('UPDATE email_sends SET sent_at=?', (int(time.time())-61,))
+        self.assertEqual(self.request('/api/carrier/confirm-email', {'code': old}, cookie)[0], 410)
+        new_code = '111111' if old != '111111' else '222222'
+        with patch('server.secrets.randbelow', return_value=int(new_code)):
+            self.assertEqual(self.request('/api/carrier/resend-code', {}, cookie)[0], 202)
+        self.assertEqual(self.request('/api/carrier/confirm-email', {'code': old}, cookie)[0], 400)
+        self.assertEqual(self.request('/api/carrier/confirm-email', {'code': new_code}, cookie)[0], 201)
+
+    def test_delivery_failure_does_not_claim_code_sent_or_create_account(self):
+        _, cookie = self.verify()
+        def fail(email, code):
+            raise EmailUnavailable('Email is not configured')
+        self.app.send_code = fail
+        self.assertEqual(self.request('/api/carrier/accounts', {'email': 'owner@example.com', 'password': self.password}, cookie)[0], 503)
+        with self.app.connect() as db:
+            self.assertEqual(db.execute('SELECT count(*) FROM accounts').fetchone()[0], 0)
+            self.assertEqual(db.execute('SELECT count(*) FROM pending_signups').fetchone()[0], 0)
+
+    def test_no_sender_configuration_fails_closed(self):
+        from auth_support import send_verification_code
+        with patch.dict('os.environ', {}, clear=True), patch('auth_support.Path.read_text', side_effect=FileNotFoundError):
+            with self.assertRaises(EmailUnavailable):
+                send_verification_code('owner@example.com', '123456')
+
+    def test_verified_session_and_legacy_database_migration(self):
+        record, token = self.app.verify({'dotNumber': '1234567'})
+        with self.app.connect() as db:
+            db.execute('INSERT INTO accounts (id,email,business_name,dot_number,mc_number,address,email_verified,created_at) VALUES (?,?,?,?,?,?,0,?)',
+                       ('legacy', 'owner@example.com', 'Legacy', '1234567', '', '', int(time.time())))
+        self.app.create_account({'email': 'owner@example.com', 'password': self.password}, token)
+        result, session = self.app.confirm_email({'code': self.sent[-1][1]}, token)
+        self.assertTrue(result['emailVerified'])
+        self.assertTrue(self.app.current_account(session)['emailVerified'])
+        with self.app.connect() as db:
+            self.assertEqual(db.execute('SELECT count(*) FROM accounts').fetchone()[0], 1)
+            self.assertTrue(check_password(self.password, db.execute('SELECT password_hash FROM accounts').fetchone()[0]))
 
     def test_public_field_allowlist_and_dot_only_script_request(self):
         payload = {'success': True, 'carrier': {'usdot': '1234567', 'legalName': 'Example Carrier LLC',

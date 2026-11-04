@@ -4,6 +4,7 @@ Run python server.py. No third-party packages or live-site writes are required.
 """
 import argparse
 import hashlib
+import hmac
 import json
 import os
 import re
@@ -18,10 +19,13 @@ from collections import defaultdict, deque
 from http import cookies
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from auth_support import (EmailUnavailable, check_password, code_digest,
+                          hash_password, send_verification_code)
 
 ROOT = Path(__file__).resolve().parent
 SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxq81FzoJ_F27hw4codLM8QKp2vTqm3vXKzU1rKEftZ5YHZZruMjuD48D4Df_b44BrCtg/exec'
 COOKIE = 'gas_registration'
+SESSION_COOKIE = 'gas_session'
 DOT_RE = re.compile(r'^[0-9]{5,8}$')
 EMAIL_RE = re.compile(r'^[^\s@]+@[^\s@]+\.[^\s@]+$')
 
@@ -67,9 +71,19 @@ def lookup_carrier(dot):
 
 
 class Application:
-    def __init__(self, database, lookup=lookup_carrier):
+    def __init__(self, database, lookup=lookup_carrier, send_code=send_verification_code):
         self.database, self.lookup = Path(database), lookup
+        self.send_code = send_code
         self.database.parent.mkdir(parents=True, exist_ok=True)
+        key_path = self.database.parent / 'auth.key'
+        try:
+            fd = os.open(key_path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+        except FileExistsError:
+            pass
+        else:
+            with os.fdopen(fd, 'wb') as key:
+                key.write(secrets.token_bytes(32))
+        self.secret = key_path.read_bytes()
         self.lock = threading.Lock()
         self.limits = defaultdict(deque)
         with self.connect() as db:
@@ -85,7 +99,20 @@ class Application:
                     token_hash TEXT PRIMARY KEY, record TEXT NOT NULL,
                     expires_at INTEGER NOT NULL, account_id TEXT
                 );
+                CREATE TABLE IF NOT EXISTS pending_signups (
+                    token_hash TEXT PRIMARY KEY, email TEXT NOT NULL,
+                    password_hash TEXT NOT NULL, code_hash TEXT NOT NULL,
+                    expires_at INTEGER NOT NULL, attempts INTEGER NOT NULL,
+                    last_sent INTEGER NOT NULL
+                );
+                CREATE TABLE IF NOT EXISTS email_sends (email TEXT NOT NULL, sent_at INTEGER NOT NULL);
+                CREATE TABLE IF NOT EXISTS sessions (
+                    token_hash TEXT PRIMARY KEY, account_id TEXT NOT NULL,
+                    expires_at INTEGER NOT NULL
+                );
             ''')
+            if 'password_hash' not in {row[1] for row in db.execute('PRAGMA table_info(accounts)')}:
+                db.execute('ALTER TABLE accounts ADD COLUMN password_hash TEXT')
 
     def connect(self):
         return sqlite3.connect(self.database, timeout=10)
@@ -122,32 +149,114 @@ class Application:
         email = clean(data.get('email'), 320).lower()
         if len(email) > 254 or not EMAIL_RE.fullmatch(email):
             raise ApiError(400, 'Enter a valid email address.')
-        if not token or len(token) > 128:
-            raise ApiError(403, 'Start carrier verification before creating an account.')
-        token_hash = hashlib.sha256(token.encode()).hexdigest()
+        token_hash = self.registration_hash(token)
+        password = data.get('password')
+        if not isinstance(password, str) or not 12 <= len(password) <= 128:
+            raise ApiError(400, 'Choose a password containing 12 to 128 characters.')
+        encoded = hash_password(password)
+        now = int(time.time())
         with self.connect() as db:
             db.execute('BEGIN IMMEDIATE')
             row = db.execute('SELECT record, account_id FROM verifications WHERE token_hash = ? AND expires_at > ?',
-                             (token_hash, int(time.time()))).fetchone()
+                             (token_hash, now)).fetchone()
             if row is None:
                 raise ApiError(403, 'Your verification expired. Please verify your DOT again.')
-            record = json.loads(row[0])
             if row[1]:
-                saved = db.execute('SELECT email FROM accounts WHERE id = ?', (row[1],)).fetchone()
-                if not saved or saved[0] != email:
-                    raise ApiError(409, 'This verification has already been used.')
-                return {'created': True, 'emailVerified': False, **record}
-            account_id = secrets.token_urlsafe(24)
-            try:
-                db.execute('INSERT INTO accounts VALUES (?, ?, ?, ?, ?, ?, 0, ?)',
-                           (account_id, email, record['businessName'], record['dotNumber'],
-                            record['mcNumber'], record['address'], int(time.time())))
-            except sqlite3.IntegrityError:
-                # Never authenticate an existing email merely from public DOT data.
-                raise ApiError(409, 'An account already uses this email. Use a different email or contact support.') from None
-            db.execute('UPDATE verifications SET account_id = ? WHERE token_hash = ?',
-                       (account_id, token_hash))
-        return {'created': True, 'emailVerified': False, **record}
+                raise ApiError(409, 'This registration is already complete.')
+            existing = db.execute('SELECT email_verified, password_hash FROM accounts WHERE email = ?', (email,)).fetchone()
+            if existing and (existing[0] or existing[1]):
+                raise ApiError(409, 'An account already uses this email. Please sign in or contact support.')
+            pending = db.execute('SELECT email, password_hash, expires_at FROM pending_signups WHERE token_hash = ?', (token_hash,)).fetchone()
+            if pending and pending[0] == email and pending[2] > now and check_password(password, pending[1]):
+                return {'pending': True, 'email': email, 'expiresIn': pending[2]-now, 'resendAfter': 60}
+            self.issue_code(db, token_hash, email, encoded, now)
+        return {'pending': True, 'email': email, 'expiresIn': 600, 'resendAfter': 60}
+
+    def registration_hash(self, token):
+        if not token or len(token) > 128:
+            raise ApiError(403, 'Start carrier verification before creating an account.')
+        return hashlib.sha256(token.encode()).hexdigest()
+
+    def issue_code(self, db, token_hash, email, password_hash, now, attempts=0):
+        last = db.execute('SELECT max(sent_at), count(*) FROM email_sends WHERE email = ? AND sent_at > ?', (email, now-3600)).fetchone()
+        if last[1] >= 5 or (last[0] and now-last[0] < 60):
+            raise ApiError(429, 'Please wait before requesting another verification code.')
+        code = f'{secrets.randbelow(1000000):06d}'
+        try:
+            self.send_code(email, code)
+        except EmailUnavailable as error:
+            raise ApiError(503, str(error)) from None
+        digest = code_digest(self.secret, token_hash, email, code)
+        db.execute('INSERT OR REPLACE INTO pending_signups VALUES (?, ?, ?, ?, ?, ?, ?)',
+                   (token_hash, email, password_hash, digest, now+600, attempts, now))
+        db.execute('UPDATE verifications SET expires_at = ? WHERE token_hash = ?', (now+3600, token_hash))
+        db.execute('DELETE FROM email_sends WHERE sent_at < ?', (now-3600,))
+        db.execute('INSERT INTO email_sends VALUES (?, ?)', (email, now))
+
+    def resend_code(self, token):
+        token_hash = self.registration_hash(token)
+        now = int(time.time())
+        with self.connect() as db:
+            db.execute('BEGIN IMMEDIATE')
+            pending = db.execute('SELECT email, password_hash, attempts, last_sent FROM pending_signups WHERE token_hash = ?', (token_hash,)).fetchone()
+            verification = db.execute('SELECT account_id FROM verifications WHERE token_hash = ? AND expires_at > ?', (token_hash, now)).fetchone()
+            if not pending or verification is None or verification[0]:
+                raise ApiError(403, 'Please start registration again.')
+            if pending[2] >= 5:
+                raise ApiError(429, 'Too many incorrect codes. Please start registration again.')
+            if now-pending[3] < 60:
+                raise ApiError(429, 'Wait 60 seconds before resending the code.')
+            self.issue_code(db, token_hash, pending[0], pending[1], now, pending[2])
+        return {'pending': True, 'expiresIn': 600, 'resendAfter': 60}
+
+    def confirm_email(self, data, token):
+        token_hash = self.registration_hash(token)
+        code = data.get('code')
+        if not isinstance(code, str) or not re.fullmatch(r'[0-9]{6}', code):
+            raise ApiError(400, 'Enter the 6-digit code from your email.')
+        now = int(time.time())
+        with self.connect() as db:
+            db.execute('BEGIN IMMEDIATE')
+            pending = db.execute('SELECT email, password_hash, code_hash, expires_at, attempts FROM pending_signups WHERE token_hash = ?', (token_hash,)).fetchone()
+            verification = db.execute('SELECT record, account_id FROM verifications WHERE token_hash = ? AND expires_at > ?', (token_hash, now)).fetchone()
+            if not pending or not verification or verification[1]:
+                raise ApiError(403, 'Please start registration again.')
+            if pending[3] <= now:
+                raise ApiError(410, 'This code has expired. Request a new code.')
+            if pending[4] >= 5:
+                raise ApiError(429, 'Too many incorrect codes. Please start registration again.')
+            if not hmac.compare_digest(pending[2], code_digest(self.secret, token_hash, pending[0], code)):
+                db.execute('UPDATE pending_signups SET attempts = attempts+1 WHERE token_hash = ?', (token_hash,))
+                db.commit()  # Preserve failed attempts even though the response is an error.
+                raise ApiError(400, 'That code is incorrect. Please try again.')
+            record = json.loads(verification[0])
+            existing = db.execute('SELECT id, email_verified, password_hash FROM accounts WHERE email = ?', (pending[0],)).fetchone()
+            if existing and (existing[1] or existing[2]):
+                raise ApiError(409, 'An account already uses this email. Please sign in or contact support.')
+            account_id = existing[0] if existing else secrets.token_urlsafe(24)
+            if existing:
+                # Migrate a legacy unverified record only AFTER mailbox ownership is proven.
+                db.execute('UPDATE accounts SET business_name=?, dot_number=?, mc_number=?, address=?, email_verified=1, password_hash=? WHERE id=?',
+                           (record['businessName'], record['dotNumber'], record['mcNumber'], record['address'], pending[1], account_id))
+            else:
+                db.execute('INSERT INTO accounts (id,email,business_name,dot_number,mc_number,address,email_verified,created_at,password_hash) VALUES (?,?,?,?,?,?,1,?,?)',
+                           (account_id, pending[0], record['businessName'], record['dotNumber'], record['mcNumber'], record['address'], now, pending[1]))
+            db.execute('UPDATE verifications SET account_id = ? WHERE token_hash = ?', (account_id, token_hash))
+            db.execute('DELETE FROM pending_signups WHERE token_hash = ?', (token_hash,))
+            session = secrets.token_urlsafe(32)
+            db.execute('DELETE FROM sessions WHERE expires_at <= ?', (now,))
+            db.execute('INSERT INTO sessions VALUES (?, ?, ?)', (hashlib.sha256(session.encode()).hexdigest(), account_id, now+86400))
+        return {'created': True, 'emailVerified': True, **record}, session
+
+    def current_account(self, token):
+        if not token or len(token) > 128:
+            raise ApiError(401, 'Please verify your email to open your account.')
+        with self.connect() as db:
+            row = db.execute('SELECT a.business_name,a.dot_number,a.mc_number,a.address FROM sessions s JOIN accounts a ON a.id=s.account_id WHERE s.token_hash=? AND s.expires_at>? AND a.email_verified=1',
+                             (hashlib.sha256(token.encode()).hexdigest(), int(time.time()))).fetchone()
+        if not row:
+            raise ApiError(401, 'Your session has expired.')
+        return {'created': True, 'emailVerified': True, 'businessName': row[0], 'dotNumber': row[1], 'mcNumber': row[2], 'address': row[3]}
 
 
 def handler_for(app):
@@ -163,13 +272,20 @@ def handler_for(app):
             self.send_header('Content-Length', str(len(body)))
             self.send_header('Cache-Control', 'no-store')
             self.send_header('X-Content-Type-Options', 'nosniff')
-            for name, value in (extra_headers or {}).items():
+            headers = extra_headers.items() if isinstance(extra_headers, dict) else (extra_headers or [])
+            for name, value in headers:
                 self.send_header(name, value)
             self.end_headers()
             self.wfile.write(body)
 
         def do_GET(self):
             path = urllib.parse.urlsplit(self.path).path
+            if path == '/api/carrier/me':
+                try:
+                    self.send_json(200, app.current_account(self.read_cookie(SESSION_COOKIE)))
+                except ApiError as error:
+                    self.send_json(error.status, {'error': error.message})
+                return
             # Explicit static allowlist prevents database/source file downloads.
             files = {'/': 'index.html', '/index.html': 'index.html',
                      '/verification/': 'verification/index.html',
@@ -207,8 +323,23 @@ def handler_for(app):
             except Exception:
                 self.send_json(500, {'error': 'We could not save your request. Please try again.'})
 
+        def read_cookie(self, name):
+            jar = cookies.SimpleCookie()
+            try:
+                jar.load(self.headers.get('Cookie', ''))
+            except cookies.CookieError:
+                raise ApiError(403, 'Please start registration again.') from None
+            return jar[name].value if name in jar else ''
+
+        def make_cookie(self, name, value, age, expected, path='/api/carrier/'):
+            result = f'{name}={value}; Path={path}; HttpOnly; SameSite=Strict; Max-Age={age}'
+            if expected.startswith('https://'):
+                result += '; Secure'
+            return result
+
         def handle_post(self):
-            if self.path not in ('/api/carrier/verify', '/api/carrier/accounts'):
+            if self.path not in ('/api/carrier/verify', '/api/carrier/accounts',
+                                 '/api/carrier/confirm-email', '/api/carrier/resend-code'):
                 raise ApiError(404, 'Endpoint not found.')
             # Compare against configured origin, or the exact local server address.
             host = self.headers.get('Host', '')
@@ -230,19 +361,18 @@ def handler_for(app):
             app.throttle(self.client_address[0], self.path)
             if self.path == '/api/carrier/verify':
                 record, token = app.verify(data)
-                cookie = f'{COOKIE}={token}; Path=/api/carrier/; HttpOnly; SameSite=Strict; Max-Age=900'
-                if expected.startswith('https://'):
-                    cookie += '; Secure'
+                cookie = self.make_cookie(COOKIE, token, 900, expected)
                 self.send_json(200, {'carrier': record}, {'Set-Cookie': cookie})
             else:
-                jar = cookies.SimpleCookie()
-                try:
-                    jar.load(self.headers.get('Cookie', ''))
-                except cookies.CookieError:
-                    raise ApiError(403, 'Please verify your DOT again.') from None
-                token = jar[COOKIE].value if COOKIE in jar else ''
-                result = app.create_account(data, token)
-                self.send_json(201, result)
+                token = self.read_cookie(COOKIE)
+                if self.path == '/api/carrier/confirm-email':
+                    result, session = app.confirm_email(data, token)
+                    self.send_json(201, result, [
+                        ('Set-Cookie', self.make_cookie(SESSION_COOKIE, session, 86400, expected, '/')),
+                        ('Set-Cookie', self.make_cookie(COOKIE, '', 0, expected))])
+                else:
+                    result = app.create_account(data, token) if self.path == '/api/carrier/accounts' else app.resend_code(token)
+                    self.send_json(202, result, {'Set-Cookie': self.make_cookie(COOKIE, token, 3600, expected)})
     return Handler
 
 
