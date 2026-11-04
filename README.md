@@ -26,7 +26,19 @@ Open http://127.0.0.1:8080. Stop the previous server with Ctrl+C first. Use `pyt
 
 ## Configure verification emails
 
-Use the SMTP settings and verified sender from your existing email service:
+The selected Gmail sender is `boltandbeamconnect@gmail.com`. To configure it, enable Google 2-Step Verification and create a dedicated App Password in your Google Account. Then run:
+
+```bash
+git pull
+python configure_email.py --gmail
+python server.py
+```
+
+The Gmail setup preselects `smtp.gmail.com`, port `587` (STARTTLS), and the sender/username above. Enter only the 16-character App Password in the hidden Termux prompt. Spaces in the displayed App Password are removed automatically. Do not enter your regular Google password or share the App Password in chat. Delivery is not active until this local configuration is completed and tested.
+
+Google instructions: https://support.google.com/accounts/answer/185833
+
+For another existing email service, use its SMTP settings and verified sender:
 
 ```bash
 python configure_email.py
