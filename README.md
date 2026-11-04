@@ -22,7 +22,7 @@ Open http://127.0.0.1:8080. Stop the previous server with Ctrl+C first. Use `pyt
 - The code expires in 10 minutes, allows five incorrect attempts, and is tied to this browser's HttpOnly registration cookie. Resend has a 60-second cooldown, invalidates the previous code and is limited to five emails per hour per email address. Only an HMAC digest of the code is stored.
 - A correct code atomically creates the account, marks its email verified and opens a 24-hour HttpOnly session. Replay of the code fails. Public DOT data does not prove ownership of a carrier; it does not grant administrative privileges.
 - Accounts are persisted to `.gas-data/gas.sqlite3` on the computer running the server. This data is ignored by Git and is not served over HTTP. It is independent of the existing Polsia database.
-- Existing email-only records from the earlier preview stay inactive. Completing email-code verification is required before one can receive a password and session. Existing active accounts cannot be claimed through the registration form. A separate returning-user login/reset UI and carrier dashboards are outside this registration step.
+- Existing email-only records from the earlier preview stay inactive. Completing email-code verification is required before one can receive a password and session. Existing active accounts cannot be claimed through the registration form. The shared returning-user sign-in is available at /sign-in/. Password reset and carrier dashboard features remain separate work.
 
 ## Configure verification emails
 
@@ -55,7 +55,18 @@ Internet access is required for the lookup, external video and fonts. Lookup out
 
 ## Deployment configuration
 
-This is a local preview backend. Before production deployment, configure durable storage, returning-user login/recovery and the sender; run behind a production HTTPS server and set `GAS_PUBLIC_ORIGIN` to the exact HTTPS website origin. This also enables Secure cookies. `GAS_DATABASE_PATH` can select the persistent SQLite location. The default bind address is loopback. Keep the database and `auth.key` private and back them up together.
+This is a local preview backend. Before production deployment, configure durable storage, account recovery and the sender; run behind a production HTTPS server and set `GAS_PUBLIC_ORIGIN` to the exact HTTPS website origin. This also enables Secure cookies. `GAS_DATABASE_PATH` can select the persistent SQLite location. The default bind address is loopback. Keep the database and `auth.key` private and back them up together.
+
+## Common sign-in and portal navigation
+
+- Website header and footer Sign in links open `/sign-in/` for both carriers and admins.
+- Verified accounts sign in with email and password through `/api/auth/login`. The server reads the stored role and returns `/admin/` or `/carrier/`; browser-submitted role fields are ignored.
+- Account roles default to `carrier`, including existing local accounts. The Gmail sender is not automatically made an admin. Original Polsia admin credentials/database are not imported.
+- To explicitly promote an existing verified local account, stop the server, run `python manage_admin.py`, enter that account's email, then restart `python server.py`. This owner-operated command invalidates the account's old sessions. Sign in again with its existing password.
+- `/admin/` and `/carrier/` are protected on the server. `/api/auth/me` checks the persisted session and current role. Sign out invalidates the server session and clears its cookie.
+- The admin portal adapts the supplied PillNav to native HTML/CSS/JavaScript so the existing Termux/Python runtime remains usable. It has the requested truck logo and four sections: **Flight**, **Service Inquiries**, **Payments**, **Admin Controls**. Flight is the exact supplied label; no freight/flight naming change is inferred.
+- The menu uses the site's blue `#2f63ff`, dark/white pill containers, rising hover circles, label movement, logo rotation, mobile dropdown, active section highlighting and reduced-motion handling.
+- These sections are navigation shells only. No admin metrics, charts, tables, old module actions or carrier dashboard widgets have been integrated. Their design/behavior awaits the next prompt.
 
 ## Checks
 

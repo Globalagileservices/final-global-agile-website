@@ -113,6 +113,8 @@ class Application:
             ''')
             if 'password_hash' not in {row[1] for row in db.execute('PRAGMA table_info(accounts)')}:
                 db.execute('ALTER TABLE accounts ADD COLUMN password_hash TEXT')
+            if 'role' not in {row[1] for row in db.execute('PRAGMA table_info(accounts)')}:
+                db.execute("ALTER TABLE accounts ADD COLUMN role TEXT NOT NULL DEFAULT 'carrier'")
 
     def connect(self):
         return sqlite3.connect(self.database, timeout=10)
@@ -252,11 +254,36 @@ class Application:
         if not token or len(token) > 128:
             raise ApiError(401, 'Please verify your email to open your account.')
         with self.connect() as db:
-            row = db.execute('SELECT a.business_name,a.dot_number,a.mc_number,a.address FROM sessions s JOIN accounts a ON a.id=s.account_id WHERE s.token_hash=? AND s.expires_at>? AND a.email_verified=1',
+            row = db.execute('SELECT a.business_name,a.dot_number,a.mc_number,a.address,a.role,a.email FROM sessions s JOIN accounts a ON a.id=s.account_id WHERE s.token_hash=? AND s.expires_at>? AND a.email_verified=1',
                              (hashlib.sha256(token.encode()).hexdigest(), int(time.time()))).fetchone()
         if not row:
             raise ApiError(401, 'Your session has expired.')
-        return {'created': True, 'emailVerified': True, 'businessName': row[0], 'dotNumber': row[1], 'mcNumber': row[2], 'address': row[3]}
+        role = 'admin' if row[4] == 'admin' else 'carrier'
+        return {'created': True, 'emailVerified': True, 'businessName': row[0], 'dotNumber': row[1], 'mcNumber': row[2], 'address': row[3], 'role': role, 'email': row[5], 'redirect': '/admin/' if role == 'admin' else '/carrier/'}
+
+    def sign_in(self, data):
+        email = clean(data.get('email'), 320).lower()
+        password = data.get('password')
+        if not isinstance(password, str) or not 1 <= len(password) <= 128:
+            raise ApiError(401, 'Email or password is incorrect.')
+        with self.connect() as db:
+            row = db.execute('SELECT id,password_hash,email_verified FROM accounts WHERE email=?', (email,)).fetchone()
+        # Use the same work factor for unknown emails; never trust a browser role.
+        encoded = row[1] if row and row[1] else 'pbkdf2_sha256$600000$' + '00'*16 + '$' + '00'*32
+        valid = check_password(password, encoded)
+        if not row or not valid or row[2] != 1:
+            raise ApiError(401, 'Email or password is incorrect.')
+        token = secrets.token_urlsafe(32)
+        now = int(time.time())
+        with self.connect() as db:
+            db.execute('DELETE FROM sessions WHERE expires_at<=?', (now,))
+            db.execute('INSERT INTO sessions VALUES (?,?,?)', (hashlib.sha256(token.encode()).hexdigest(), row[0], now+86400))
+        return self.current_account(token), token
+
+    def sign_out(self, token):
+        if token and len(token) <= 128:
+            with self.connect() as db:
+                db.execute('DELETE FROM sessions WHERE token_hash=?', (hashlib.sha256(token.encode()).hexdigest(),))
 
 
 def handler_for(app):
@@ -280,18 +307,44 @@ def handler_for(app):
 
         def do_GET(self):
             path = urllib.parse.urlsplit(self.path).path
-            if path == '/api/carrier/me':
+            if path in ('/api/carrier/me', '/api/auth/me'):
                 try:
                     self.send_json(200, app.current_account(self.read_cookie(SESSION_COOKIE)))
                 except ApiError as error:
                     self.send_json(error.status, {'error': error.message})
                 return
+            if path in ('/admin', '/admin/', '/admin/index.html', '/carrier', '/carrier/', '/carrier/index.html'):
+                try:
+                    user = app.current_account(self.read_cookie(SESSION_COOKIE))
+                except ApiError:
+                    self.send_response(303)
+                    self.send_header('Location', '/sign-in/')
+                    self.send_header('Cache-Control', 'no-store')
+                    self.end_headers()
+                    return
+                expected_role = 'admin' if path.startswith('/admin') else 'carrier'
+                if user['role'] != expected_role or not path.endswith('/'):
+                    self.send_response(303)
+                    self.send_header('Location', user['redirect'])
+                    self.send_header('Cache-Control', 'no-store')
+                    self.end_headers()
+                    return
             # Explicit static allowlist prevents database/source file downloads.
             files = {'/': 'index.html', '/index.html': 'index.html',
                      '/verification/': 'verification/index.html',
                      '/verification/index.html': 'verification/index.html',
                      '/assets/verification.css': 'assets/verification.css',
-                     '/assets/verification.js': 'assets/verification.js'}
+                     '/assets/verification.js': 'assets/verification.js',
+                     '/sign-in/': 'sign-in/index.html',
+                     '/admin/': 'admin/index.html', '/carrier/': 'carrier/index.html',
+                     '/assets/portal.css': 'assets/portal.css',
+                     '/assets/portal.js': 'assets/portal.js',
+                     '/assets/sign-in.js': 'assets/sign-in.js'}
+            if path in ('/sign-in', '/login', '/login/'):
+                self.send_response(308)
+                self.send_header('Location', '/sign-in/')
+                self.end_headers()
+                return
             if path == '/verification':
                 self.send_response(308)
                 self.send_header('Location', '/verification/')
@@ -310,7 +363,7 @@ def handler_for(app):
             types = {'.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript'}
             self.send_header('Content-Type', types[Path(name).suffix] + '; charset=utf-8')
             self.send_header('Content-Length', str(len(body)))
-            self.send_header('Cache-Control', 'no-cache')
+            self.send_header('Cache-Control', 'no-store' if path.startswith(('/admin/', '/carrier/')) else 'no-cache')
             self.send_header('X-Content-Type-Options', 'nosniff')
             self.end_headers()
             self.wfile.write(body)
@@ -339,7 +392,8 @@ def handler_for(app):
 
         def handle_post(self):
             if self.path not in ('/api/carrier/verify', '/api/carrier/accounts',
-                                 '/api/carrier/confirm-email', '/api/carrier/resend-code'):
+                                 '/api/carrier/confirm-email', '/api/carrier/resend-code',
+                                 '/api/auth/login', '/api/auth/logout'):
                 raise ApiError(404, 'Endpoint not found.')
             # Compare against configured origin, or the exact local server address.
             host = self.headers.get('Host', '')
@@ -359,6 +413,16 @@ def handler_for(app):
             except (ValueError, UnicodeError):
                 raise ApiError(400, 'Invalid form data.') from None
             app.throttle(self.client_address[0], self.path)
+            if self.path == '/api/auth/login':
+                result, token = app.sign_in(data)
+                old_session = self.read_cookie(SESSION_COOKIE)
+                app.sign_out(old_session)
+                self.send_json(200, result, {'Set-Cookie': self.make_cookie(SESSION_COOKIE, token, 86400, expected, '/')})
+                return
+            if self.path == '/api/auth/logout':
+                app.sign_out(self.read_cookie(SESSION_COOKIE))
+                self.send_json(200, {'ok': True}, {'Set-Cookie': self.make_cookie(SESSION_COOKIE, '', 0, expected, '/')})
+                return
             if self.path == '/api/carrier/verify':
                 record, token = app.verify(data)
                 cookie = self.make_cookie(COOKIE, token, 900, expected)
