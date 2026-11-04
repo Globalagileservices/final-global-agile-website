@@ -64,7 +64,7 @@ This is a local preview backend. Before production deployment, configure durable
 - Account roles default to `carrier`, including existing local accounts. The Gmail sender is not automatically made an admin. Original Polsia admin credentials/database are not imported.
 - To explicitly promote an existing verified local account, stop the server, run `python manage_admin.py`, enter that account's email, then restart `python server.py`. This owner-operated command invalidates the account's old sessions. Sign in again with its existing password.
 - `/admin/` and `/carrier/` are protected on the server. `/api/auth/me` checks the persisted session and current role. Sign out invalidates the server session and clears its cookie.
-- The admin portal adapts the supplied PillNav to native HTML/CSS/JavaScript so the existing Termux/Python runtime remains usable. It has the requested truck logo and four sections: **Flight**, **Service Inquiries**, **Payments**, **Admin Controls**. Flight is the exact supplied label; no freight/flight naming change is inferred.
+- The admin portal adapts the supplied PillNav to native HTML/CSS/JavaScript so the existing Termux/Python runtime remains usable. It has the requested truck logo and four sections: **Gross Freight**, **Service Inquiries**, **Payments**, **Admin Controls**.
 - The menu uses the site's blue `#2f63ff`, dark/white pill containers, rising hover circles, label movement, logo rotation, mobile dropdown, active section highlighting and reduced-motion handling.
 - These sections are navigation shells only. No admin metrics, charts, tables, old module actions or carrier dashboard widgets have been integrated. Their design/behavior awaits the next prompt.
 
