@@ -20,7 +20,9 @@ from http import cookies
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from auth_support import (EmailUnavailable, check_password, code_digest,
-                          hash_password, send_verification_code)
+                          hash_password, send_verification_code, send_text_email)
+from admin_backend import AdminBackend, AdminError
+from configure_email import GMAIL_SENDER
 
 ROOT = Path(__file__).resolve().parent
 SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxq81FzoJ_F27hw4codLM8QKp2vTqm3vXKzU1rKEftZ5YHZZruMjuD48D4Df_b44BrCtg/exec'
@@ -39,7 +41,7 @@ def clean(value, limit=500):
     return value.strip()[:limit] if isinstance(value, str) else ''
 
 
-def lookup_carrier(dot):
+def lookup_carrier(dot, admin=False):
     # Same GET-by-DOT Google Apps Script used by the existing website.
     request = urllib.request.Request(SCRIPT_URL + '?dot=' + dot,
                                      headers={'Accept': 'application/json'})
@@ -66,14 +68,20 @@ def lookup_carrier(dot):
                                                            clean(carrier.get('zip'))]))]))
     # Deliberate public-field allowlist: never expose source phone, email,
     # owner details, insurance, or the full Google Script payload.
-    return {'dotNumber': dot, 'businessName': name,
-            'mcNumber': clean(carrier.get('mcNumber')), 'address': address}
+    record = {'dotNumber': dot, 'businessName': name,
+              'mcNumber': clean(carrier.get('mcNumber')), 'address': address}
+    if admin:
+        record.update({key: clean(carrier.get(key)) for key in ('phone','email','dotStatus','authorityStatus')})
+    return record
 
 
-class Application:
-    def __init__(self, database, lookup=lookup_carrier, send_code=send_verification_code):
+class Application(AdminBackend):
+    def __init__(self, database, lookup=lookup_carrier, send_code=send_verification_code, admin_lookup=None, send_notice=send_text_email):
         self.database, self.lookup = Path(database), lookup
         self.send_code = send_code
+        self.admin_lookup = admin_lookup or (lambda dot: lookup_carrier(dot, admin=True))
+        self.send_notice = send_notice
+        self.notification_email = os.environ.get('GAS_NOTIFICATION_EMAIL', GMAIL_SENDER)
         self.database.parent.mkdir(parents=True, exist_ok=True)
         key_path = self.database.parent / 'auth.key'
         try:
@@ -115,11 +123,12 @@ class Application:
                 db.execute('ALTER TABLE accounts ADD COLUMN password_hash TEXT')
             if 'role' not in {row[1] for row in db.execute('PRAGMA table_info(accounts)')}:
                 db.execute("ALTER TABLE accounts ADD COLUMN role TEXT NOT NULL DEFAULT 'carrier'")
+        self.admin_initialize()
 
     def connect(self):
         return sqlite3.connect(self.database, timeout=10)
 
-    def throttle(self, address, operation):
+    def throttle(self, address, operation, limit=10):
         now = time.monotonic()
         with self.lock:
             # Bound storage even when clients rotate addresses.
@@ -129,7 +138,7 @@ class Application:
                 if not self.limits[key]:
                     del self.limits[key]
             bucket = self.limits[(address, operation)]
-            if len(bucket) >= 10:
+            if len(bucket) >= limit:
                 raise ApiError(429, 'Too many attempts. Please try again in 15 minutes.')
             bucket.append(now)
 
@@ -254,11 +263,11 @@ class Application:
         if not token or len(token) > 128:
             raise ApiError(401, 'Please verify your email to open your account.')
         with self.connect() as db:
-            row = db.execute('SELECT a.business_name,a.dot_number,a.mc_number,a.address,a.role,a.email FROM sessions s JOIN accounts a ON a.id=s.account_id WHERE s.token_hash=? AND s.expires_at>? AND a.email_verified=1',
+            row = db.execute('SELECT a.business_name,a.dot_number,a.mc_number,a.address,a.role,a.email FROM sessions s JOIN accounts a ON a.id=s.account_id WHERE s.token_hash=? AND s.expires_at>? AND a.email_verified=1 AND a.is_active=1 AND a.banned=0',
                              (hashlib.sha256(token.encode()).hexdigest(), int(time.time()))).fetchone()
         if not row:
             raise ApiError(401, 'Your session has expired.')
-        role = 'admin' if row[4] == 'admin' else 'carrier'
+        role = 'admin' if row[4] in ('admin','employee','sub_admin') else 'carrier'
         return {'created': True, 'emailVerified': True, 'businessName': row[0], 'dotNumber': row[1], 'mcNumber': row[2], 'address': row[3], 'role': role, 'email': row[5], 'redirect': '/admin/' if role == 'admin' else '/carrier/'}
 
     def sign_in(self, data):
@@ -267,11 +276,11 @@ class Application:
         if not isinstance(password, str) or not 1 <= len(password) <= 128:
             raise ApiError(401, 'Email or password is incorrect.')
         with self.connect() as db:
-            row = db.execute('SELECT id,password_hash,email_verified FROM accounts WHERE email=?', (email,)).fetchone()
+            row = db.execute('SELECT id,password_hash,email_verified,is_active,banned FROM accounts WHERE email=?', (email,)).fetchone()
         # Use the same work factor for unknown emails; never trust a browser role.
         encoded = row[1] if row and row[1] else 'pbkdf2_sha256$600000$' + '00'*16 + '$' + '00'*32
         valid = check_password(password, encoded)
-        if not row or not valid or row[2] != 1:
+        if not row or not valid or row[2] != 1 or row[3] != 1 or row[4] != 0:
             raise ApiError(401, 'Email or password is incorrect.')
         token = secrets.token_urlsafe(32)
         now = int(time.time())
@@ -307,6 +316,23 @@ def handler_for(app):
 
         def do_GET(self):
             path = urllib.parse.urlsplit(self.path).path
+            if path.startswith('/api/admin/') or path == '/api/staff/invitation':
+                try:
+                    query={key:value[-1] for key,value in urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query).items()}
+                    result=app.invitation_info(query.get('token','')) if path=='/api/staff/invitation' else app.admin_request('GET',path,query,{},self.read_cookie(SESSION_COOKIE),'')
+                    if '_download' in result:
+                        document=result['_download'];self.send_response(200)
+                        self.send_header('Content-Type',document['mime_type'])
+                        self.send_header('Content-Disposition',"attachment; filename*=UTF-8''"+urllib.parse.quote(document['file_name'],safe=''))
+                        self.send_header('Content-Length',str(document['size_bytes']))
+                        self.send_header('Cache-Control','no-store');self.send_header('X-Content-Type-Options','nosniff');self.end_headers();self.wfile.write(document['content'])
+                    elif '_csv' in result:
+                        content=result['_csv'].encode();self.send_response(200);self.send_header('Content-Type','text/csv; charset=utf-8');self.send_header('Content-Disposition','attachment; filename="carrier-leads.csv"');self.send_header('Cache-Control','no-store');self.send_header('Content-Length',str(len(content)));self.end_headers();self.wfile.write(content)
+                    else:self.send_json(200,result)
+                except (ApiError,AdminError) as error:self.send_json(error.status,{'error':error.message})
+                except (ValueError,TypeError):self.send_json(400,{'error':'Invalid request parameters.'})
+                except Exception:self.send_json(500,{'error':'Unable to load this resource. Please try again.'})
+                return
             if path in ('/api/carrier/me', '/api/auth/me'):
                 try:
                     self.send_json(200, app.current_account(self.read_cookie(SESSION_COOKIE)))
@@ -339,6 +365,11 @@ def handler_for(app):
                      '/admin/': 'admin/index.html', '/carrier/': 'carrier/index.html',
                      '/assets/portal.css': 'assets/portal.css',
                      '/assets/portal.js': 'assets/portal.js',
+                     '/assets/admin-modules.js': 'assets/admin-modules.js',
+                     '/assets/admin-modules.css': 'assets/admin-modules.css',
+                     '/invite/': 'invite/index.html',
+                     '/request-service/': 'request-service/index.html',
+                     '/assets/public-forms.js': 'assets/public-forms.js',
                      '/assets/sign-in.js': 'assets/sign-in.js'}
             if path in ('/sign-in', '/login', '/login/'):
                 self.send_response(308)
@@ -371,10 +402,14 @@ def handler_for(app):
         def do_POST(self):
             try:
                 self.handle_post()
-            except ApiError as error:
+            except (ApiError,AdminError) as error:
                 self.send_json(error.status, {'error': error.message})
             except Exception:
                 self.send_json(500, {'error': 'We could not save your request. Please try again.'})
+
+        do_PATCH = do_POST
+        do_PUT = do_POST
+        do_DELETE = do_POST
 
         def read_cookie(self, name):
             jar = cookies.SimpleCookie()
@@ -391,9 +426,26 @@ def handler_for(app):
             return result
 
         def handle_post(self):
+            if self.path.startswith('/api/admin/'):
+                expected=os.environ.get('GAS_PUBLIC_ORIGIN','http://'+self.headers.get('Host','')).rstrip('/')
+                if self.headers.get('Origin')!=expected or self.headers.get('Sec-Fetch-Site')=='cross-site':raise AdminError(403,'Open this form from the website.')
+                # Authorize before reading a potentially large document upload.
+                app.admin_actor(self.read_cookie(SESSION_COOKIE))
+                if self.headers.get_content_type()!='application/json':raise AdminError(415,'JSON is required.')
+                limit=72*1024*1024 if self.path.endswith('/documents') else 65536
+                try:
+                    length=int(self.headers.get('Content-Length','0'))
+                    if not 0<length<=limit:raise ValueError()
+                    data=json.loads(self.rfile.read(length))
+                    if not isinstance(data,dict):raise ValueError()
+                except (ValueError,UnicodeError):raise AdminError(400,'Invalid or oversized request.') from None
+                app.throttle(self.client_address[0],'admin:'+self.path,120)
+                result=app.admin_request(self.command,self.path,{},data,self.read_cookie(SESSION_COOKIE),expected)
+                self.send_json(200,result);return
+            if self.command!='POST':raise ApiError(405,'Method not allowed.')
             if self.path not in ('/api/carrier/verify', '/api/carrier/accounts',
                                  '/api/carrier/confirm-email', '/api/carrier/resend-code',
-                                 '/api/auth/login', '/api/auth/logout'):
+                                 '/api/auth/login', '/api/auth/logout', '/api/service-inquiries','/api/staff/accept'):
                 raise ApiError(404, 'Endpoint not found.')
             # Compare against configured origin, or the exact local server address.
             host = self.headers.get('Host', '')
@@ -405,7 +457,7 @@ def handler_for(app):
                 raise ApiError(415, 'JSON is required.')
             try:
                 length = int(self.headers.get('Content-Length', '0'))
-                if not 0 < length <= 4096:
+                if not 0 < length <= (8192 if self.path=='/api/service-inquiries' else 4096):
                     raise ValueError()
                 data = json.loads(self.rfile.read(length))
                 if not isinstance(data, dict):
@@ -413,6 +465,10 @@ def handler_for(app):
             except (ValueError, UnicodeError):
                 raise ApiError(400, 'Invalid form data.') from None
             app.throttle(self.client_address[0], self.path)
+            if self.path=='/api/service-inquiries':
+                self.send_json(201,app.submit_inquiry(data));return
+            if self.path=='/api/staff/accept':
+                self.send_json(200,app.accept_invitation(data));return
             if self.path == '/api/auth/login':
                 result, token = app.sign_in(data)
                 old_session = self.read_cookie(SESSION_COOKIE)
@@ -455,3 +511,4 @@ if __name__ == '__main__':
         pass
     finally:
         server.server_close()
+

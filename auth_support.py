@@ -36,6 +36,13 @@ class EmailUnavailable(Exception):
 
 
 def send_verification_code(email, code):
+    return send_text_email(email, 'Your Global Agile Services verification code',
+                           'Your Global Agile Services verification code is: ' + code +
+                           '\n\nThis code expires in 10 minutes. Do not share it.\n'
+                           'If you did not request this code, you can ignore this email.')
+
+
+def send_text_email(email, subject, body):
     try:
         saved = json.loads((Path(__file__).resolve().parent / '.gas-data' / 'email.json').read_text())
         if not isinstance(saved, dict):
@@ -55,10 +62,8 @@ def send_verification_code(email, code):
         message = EmailMessage()
         message['From'] = sender
         message['To'] = email
-        message['Subject'] = 'Your Global Agile Services verification code'
-        message.set_content('Your Global Agile Services verification code is: ' + code +
-                            '\n\nThis code expires in 10 minutes. Do not share it.\n'
-                            'If you did not request this code, you can ignore this email.')
+        message['Subject'] = subject
+        message.set_content(body)
         context = ssl.create_default_context()
         transport = smtplib.SMTP_SSL if port == 465 else smtplib.SMTP
         with transport(host, port, timeout=15, context=context) if port == 465 else transport(host, port, timeout=15) as smtp:
