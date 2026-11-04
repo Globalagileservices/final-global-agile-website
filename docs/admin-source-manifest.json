@@ -1,0 +1,4374 @@
+{
+  "generatedDate": "2026-11-05",
+  "sourceRepository": "Globalagileservices/global-agile-services-website",
+  "sourceCommit": "80766e46b180f7a66c69120ce06791225bcdf199",
+  "archiveBranch": "archive/admin-portal-before-redesign-2026-11-05",
+  "scope": "Source inventory only; no live database or runtime audit. Full original repository preserved at sourceCommit. Reviewed function declarations are indexed below; arrow callbacks and framework-generated methods remain in the archived source.",
+  "reviewedSourceCount": 98,
+  "adminApiPathCount": 29,
+  "api": [
+    {
+      "route": "/api/admin/access",
+      "methods": [
+        "GET"
+      ],
+      "source": "src/app/api/admin/access/route.ts"
+    },
+    {
+      "route": "/api/admin/accounts/[id]/invite",
+      "methods": [
+        "POST"
+      ],
+      "source": "src/app/api/admin/accounts/[id]/invite/route.ts"
+    },
+    {
+      "route": "/api/admin/accounts/[id]",
+      "methods": [
+        "PATCH"
+      ],
+      "source": "src/app/api/admin/accounts/[id]/route.ts"
+    },
+    {
+      "route": "/api/admin/accounts",
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "source": "src/app/api/admin/accounts/route.ts"
+    },
+    {
+      "route": "/api/admin/carrier-documents",
+      "methods": [
+        "GET"
+      ],
+      "source": "src/app/api/admin/carrier-documents/route.ts"
+    },
+    {
+      "route": "/api/admin/carrier-leads/[id]",
+      "methods": [
+        "GET"
+      ],
+      "source": "src/app/api/admin/carrier-leads/[id]/route.ts"
+    },
+    {
+      "route": "/api/admin/carrier-leads/export",
+      "methods": [
+        "GET"
+      ],
+      "source": "src/app/api/admin/carrier-leads/export/route.ts"
+    },
+    {
+      "route": "/api/admin/carrier-leads",
+      "methods": [
+        "GET",
+        "PATCH"
+      ],
+      "source": "src/app/api/admin/carrier-leads/route.ts"
+    },
+    {
+      "route": "/api/admin/carrier-verification/[id]",
+      "methods": [
+        "PATCH",
+        "DELETE"
+      ],
+      "source": "src/app/api/admin/carrier-verification/[id]/route.ts"
+    },
+    {
+      "route": "/api/admin/carrier-verification/bulk-delete",
+      "methods": [
+        "POST"
+      ],
+      "source": "src/app/api/admin/carrier-verification/bulk-delete/route.ts"
+    },
+    {
+      "route": "/api/admin/carrier-verification/delete-unverifiable",
+      "methods": [
+        "POST"
+      ],
+      "source": "src/app/api/admin/carrier-verification/delete-unverifiable/route.ts"
+    },
+    {
+      "route": "/api/admin/carrier-verification",
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "source": "src/app/api/admin/carrier-verification/route.ts"
+    },
+    {
+      "route": "/api/admin/carrier-verification/verify",
+      "methods": [
+        "POST"
+      ],
+      "source": "src/app/api/admin/carrier-verification/verify/route.ts"
+    },
+    {
+      "route": "/api/admin/data-modules",
+      "methods": [
+        "GET",
+        "PUT"
+      ],
+      "source": "src/app/api/admin/data-modules/route.ts"
+    },
+    {
+      "route": "/api/admin/invoice-payments/[id]",
+      "methods": [
+        "PATCH"
+      ],
+      "source": "src/app/api/admin/invoice-payments/[id]/route.ts"
+    },
+    {
+      "route": "/api/admin/invoice-payments/carriers",
+      "methods": [
+        "POST"
+      ],
+      "source": "src/app/api/admin/invoice-payments/carriers/route.ts"
+    },
+    {
+      "route": "/api/admin/invoice-payments",
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "source": "src/app/api/admin/invoice-payments/route.ts"
+    },
+    {
+      "route": "/api/admin/loads/[id]/pod",
+      "methods": [
+        "POST"
+      ],
+      "source": "src/app/api/admin/loads/[id]/pod/route.ts"
+    },
+    {
+      "route": "/api/admin/loads/[id]",
+      "methods": [
+        "PATCH"
+      ],
+      "source": "src/app/api/admin/loads/[id]/route.ts"
+    },
+    {
+      "route": "/api/admin/loads",
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "source": "src/app/api/admin/loads/route.ts"
+    },
+    {
+      "route": "/api/admin/metrics",
+      "methods": [
+        "GET",
+        "PUT"
+      ],
+      "source": "src/app/api/admin/metrics/route.ts"
+    },
+    {
+      "route": "/api/admin/service-intake/[id]/reply",
+      "methods": [
+        "POST"
+      ],
+      "source": "src/app/api/admin/service-intake/[id]/reply/route.ts"
+    },
+    {
+      "route": "/api/admin/service-intake/[id]/retry",
+      "methods": [
+        "POST"
+      ],
+      "source": "src/app/api/admin/service-intake/[id]/retry/route.ts"
+    },
+    {
+      "route": "/api/admin/service-intake/[id]",
+      "methods": [
+        "GET",
+        "PATCH"
+      ],
+      "source": "src/app/api/admin/service-intake/[id]/route.ts"
+    },
+    {
+      "route": "/api/admin/service-intake",
+      "methods": [
+        "GET"
+      ],
+      "source": "src/app/api/admin/service-intake/route.ts"
+    },
+    {
+      "route": "/api/admin/service-intake/summary",
+      "methods": [
+        "GET"
+      ],
+      "source": "src/app/api/admin/service-intake/summary/route.ts"
+    },
+    {
+      "route": "/api/admin/shortlisted-leads",
+      "methods": [
+        "GET"
+      ],
+      "source": "src/app/api/admin/shortlisted-leads/route.ts"
+    },
+    {
+      "route": "/api/admin/users/[id]",
+      "methods": [
+        "PATCH"
+      ],
+      "source": "src/app/api/admin/users/[id]/route.ts"
+    },
+    {
+      "route": "/api/admin/users",
+      "methods": [
+        "GET"
+      ],
+      "source": "src/app/api/admin/users/route.ts"
+    }
+  ],
+  "files": [
+    {
+      "path": "prisma/schema/admin-accounts.prisma",
+      "blobSha": "c37d449dddec8079fcbecd1feb2435ed3854bee8",
+      "reviewed": true,
+      "functions": [],
+      "exportedSymbols": [],
+      "httpMethods": [],
+      "reexports": [],
+      "dependencies": []
+    },
+    {
+      "path": "prisma/schema/admin-data-modules.prisma",
+      "blobSha": "d2f22f7a1ef2d4fe05eeae59fb3a581e254c5f50",
+      "reviewed": true,
+      "functions": [],
+      "exportedSymbols": [],
+      "httpMethods": [],
+      "reexports": [],
+      "dependencies": []
+    },
+    {
+      "path": "prisma/schema/admin-leads.prisma",
+      "blobSha": "0b4b12fc6f23f8ddf0ce72c110d566e69bdd6239",
+      "reviewed": true,
+      "functions": [],
+      "exportedSymbols": [],
+      "httpMethods": [],
+      "reexports": [],
+      "dependencies": []
+    },
+    {
+      "path": "prisma/schema/admin-metrics.prisma",
+      "blobSha": "d2f3fbbdc663a4b4d0e297c64d4e034ddf072ab3",
+      "reviewed": true,
+      "functions": [],
+      "exportedSymbols": [],
+      "httpMethods": [],
+      "reexports": [],
+      "dependencies": []
+    },
+    {
+      "path": "src/app/(dashboard)/admin/accounts/page.tsx",
+      "blobSha": "f78d6b79f33a8853fac26052d89993affda81189",
+      "reviewed": true,
+      "functions": [
+        "AdminAccountsPage"
+      ],
+      "exportedSymbols": [
+        "metadata"
+      ],
+      "httpMethods": [],
+      "reexports": [],
+      "dependencies": [
+        {
+          "specifier": "next",
+          "path": null
+        },
+        {
+          "specifier": "@/components/custom/admin/accounts-view",
+          "path": "src/components/custom/admin/accounts-view.tsx"
+        }
+      ]
+    },
+    {
+      "path": "src/app/(dashboard)/admin/carrier-documents/page.tsx",
+      "blobSha": "d97ed8ee45f167fd4838e2602590efa854a24c00",
+      "reviewed": true,
+      "functions": [
+        "CarrierDocumentsPage"
+      ],
+      "exportedSymbols": [
+        "dynamic",
+        "metadata"
+      ],
+      "httpMethods": [],
+      "reexports": [],
+      "dependencies": [
+        {
+          "specifier": "next",
+          "path": null
+        },
+        {
+          "specifier": "@/components/custom/admin/carrier-documents-view",
+          "path": "src/components/custom/admin/carrier-documents-view.tsx"
+        }
+      ]
+    },
+    {
+      "path": "src/app/(dashboard)/admin/carrier-leads/page.tsx",
+      "blobSha": "131f4326c1667f954505dd952f4a9d033f16f9d7",
+      "reviewed": true,
+      "functions": [
+        "CarrierLeadsPage"
+      ],
+      "exportedSymbols": [
+        "dynamic",
+        "metadata"
+      ],
+      "httpMethods": [],
+      "reexports": [],
+      "dependencies": [
+        {
+          "specifier": "next",
+          "path": null
+        },
+        {
+          "specifier": "@/components/custom/admin/carrier-leads-view",
+          "path": "src/components/custom/admin/carrier-leads-view.tsx"
+        }
+      ]
+    },
+    {
+      "path": "src/app/(dashboard)/admin/carrier-verifications/page.tsx",
+      "blobSha": "0f390deed2d3a9266b643d7a339331880406c484",
+      "reviewed": true,
+      "functions": [
+        "CarrierVerificationsPage"
+      ],
+      "exportedSymbols": [
+        "dynamic",
+        "metadata"
+      ],
+      "httpMethods": [],
+      "reexports": [],
+      "dependencies": [
+        {
+          "specifier": "next",
+          "path": null
+        },
+        {
+          "specifier": "@/components/custom/admin/carrier-verifications-view",
+          "path": "src/components/custom/admin/carrier-verifications-view.tsx"
+        }
+      ]
+    },
+    {
+      "path": "src/app/(dashboard)/admin/data-modules/page.tsx",
+      "blobSha": "4eeeee99b4405d872cc4e2980202d38e6013f911",
+      "reviewed": true,
+      "functions": [
+        "AdminDataModulesPage"
+      ],
+      "exportedSymbols": [
+        "metadata"
+      ],
+      "httpMethods": [],
+      "reexports": [],
+      "dependencies": [
+        {
+          "specifier": "next",
+          "path": null
+        },
+        {
+          "specifier": "@/components/custom/admin/data-modules-workflow",
+          "path": "src/components/custom/admin/data-modules-workflow.tsx"
+        }
+      ]
+    },
+    {
+      "path": "src/app/(dashboard)/admin/invoice-payments/page.tsx",
+      "blobSha": "f337423f702a01333db9bab241914648cdfba821",
+      "reviewed": true,
+      "functions": [
+        "AdminInvoicePaymentsPage"
+      ],
+      "exportedSymbols": [
+        "metadata"
+      ],
+      "httpMethods": [],
+      "reexports": [],
+      "dependencies": [
+        {
+          "specifier": "next",
+          "path": null
+        },
+        {
+          "specifier": "@/components/custom/admin/invoice-payments-view",
+          "path": "src/components/custom/admin/invoice-payments-view.tsx"
+        }
+      ]
+    },
+    {
+      "path": "src/app/(dashboard)/admin/layout.tsx",
+      "blobSha": "969a25b8c7a4eba5ca23d4ec52f41cc7d8fe4cd0",
+      "reviewed": true,
+      "functions": [
+        "AdminLayout"
+      ],
+      "exportedSymbols": [],
+      "httpMethods": [],
+      "reexports": [],
+      "dependencies": [
+        {
+          "specifier": "react",
+          "path": null
+        },
+        {
+          "specifier": "@/components/custom/dashboard/dashboard-shell",
+          "path": "src/components/custom/dashboard/dashboard-shell.tsx"
+        }
+      ]
+    },
+    {
+      "path": "src/app/(dashboard)/admin/loads/page.tsx",
+      "blobSha": "5196d24058c6e8d1e384dcec6e0c0c473ee9b971",
+      "reviewed": true,
+      "functions": [
+        "AdminLoadsPage"
+      ],
+      "exportedSymbols": [
+        "dynamic",
+        "metadata"
+      ],
+      "httpMethods": [],
+      "reexports": [],
+      "dependencies": [
+        {
+          "specifier": "next",
+          "path": null
+        },
+        {
+          "specifier": "@/components/custom/admin/loads-view",
+          "path": "src/components/custom/admin/loads-view.tsx"
+        }
+      ]
+    },
+    {
+      "path": "src/app/(dashboard)/admin/page.tsx",
+      "blobSha": "937646672c0be072b82443fbb211528de5108c2d",
+      "reviewed": true,
+      "functions": [
+        "AdminRedirect",
+        "AdminIndexPage"
+      ],
+      "exportedSymbols": [
+        "dynamic",
+        "metadata"
+      ],
+      "httpMethods": [],
+      "reexports": [],
+      "dependencies": [
+        {
+          "specifier": "next",
+          "path": null
+        },
+        {
+          "specifier": "next/navigation",
+          "path": null
+        }
+      ]
+    },
+    {
+      "path": "src/app/(dashboard)/admin/service-requests/[id]/page.tsx",
+      "blobSha": "2902ecb1bf5640dd7bdad75dc17590b99dde2c87",
+      "reviewed": true,
+      "functions": [
+        "ServiceRequestPage"
+      ],
+      "exportedSymbols": [],
+      "httpMethods": [],
+      "reexports": [],
+      "dependencies": [
+        {
+          "specifier": "@/components/custom/service-intake/request-detail",
+          "path": "src/components/custom/service-intake/request-detail.tsx"
+        }
+      ]
+    },
+    {
+      "path": "src/app/(dashboard)/admin/service-requests/page.tsx",
+      "blobSha": "c0f753e758f93184d65b4865b0f55305e93d0f45",
+      "reviewed": true,
+      "functions": [
+        "ServiceRequestsPage"
+      ],
+      "exportedSymbols": [],
+      "httpMethods": [],
+      "reexports": [],
+      "dependencies": [
+        {
+          "specifier": "@/components/custom/service-intake/request-list",
+          "path": "src/components/custom/service-intake/request-list.tsx"
+        }
+      ]
+    },
+    {
+      "path": "src/app/(dashboard)/admin/shortlisted-leads/page.tsx",
+      "blobSha": "94b7b8a74265f8722938d3f9cd1a5f6b2b0e7c2e",
+      "reviewed": true,
+      "functions": [
+        "ShortlistedLeadsPage"
+      ],
+      "exportedSymbols": [
+        "dynamic",
+        "metadata"
+      ],
+      "httpMethods": [],
+      "reexports": [],
+      "dependencies": [
+        {
+          "specifier": "next",
+          "path": null
+        },
+        {
+          "specifier": "@/components/custom/admin/shortlisted-leads-view",
+          "path": "src/components/custom/admin/shortlisted-leads-view.tsx"
+        }
+      ]
+    },
+    {
+      "path": "src/app/(dashboard)/admin/users/page.tsx",
+      "blobSha": "eabf4d2f88f56f34ded6916332b0e03166dfe4cb",
+      "reviewed": true,
+      "functions": [
+        "AdminUsersPage"
+      ],
+      "exportedSymbols": [
+        "metadata"
+      ],
+      "httpMethods": [],
+      "reexports": [],
+      "dependencies": [
+        {
+          "specifier": "next",
+          "path": null
+        },
+        {
+          "specifier": "@/components/custom/admin/users-view",
+          "path": "src/components/custom/admin/users-view.tsx"
+        }
+      ]
+    },
+    {
+      "path": "src/app/api/admin/access/route.ts",
+      "blobSha": "0b749b1222e396b54d8e978278ee92d0eb59900d",
+      "reviewed": true,
+      "functions": [
+        "GET"
+      ],
+      "exportedSymbols": [
+        "dynamic"
+      ],
+      "httpMethods": [
+        "GET"
+      ],
+      "reexports": [],
+      "dependencies": [
+        {
+          "specifier": "server-only",
+          "path": null
+        },
+        {
+          "specifier": "next/server",
+          "path": null
+        },
+        {
+          "specifier": "@/lib/business/admin-accounts",
+          "path": "src/lib/business/admin-accounts.ts"
+        },
+        {
+          "specifier": "@/lib/business/api-errors",
+          "path": "src/lib/business/api-errors.ts"
+        },
+        {
+          "specifier": "@/lib/contracts/admin-accounts",
+          "path": "src/lib/contracts/admin-accounts.ts"
+        }
+      ]
+    },
+    {
+      "path": "src/app/api/admin/accounts/[id]/invite/route.ts",
+      "blobSha": "820c6143daa1e3cf38fa98795926f00021e54013",
+      "reviewed": true,
+      "functions": [
+        "sendSetupLink",
+        "loadAccountItem",
+        "POST"
+      ],
+      "exportedSymbols": [
+        "dynamic"
+      ],
+      "httpMethods": [
+        "POST"
+      ],
+      "reexports": [],
+      "dependencies": [
+        {
+          "specifier": "server-only",
+          "path": null
+        },
+        {
+          "specifier": "next/server",
+          "path": null
+        },
+        {
+          "specifier": "@/lib/auth",
+          "path": "src/lib/auth.ts"
+        },
+        {
+          "specifier": "@/lib/business/admin-accounts",
+          "path": "src/lib/business/admin-accounts.ts"
+        },
+        {
+          "specifier": "@/lib/business/api-errors",
+          "path": "src/lib/business/api-errors.ts"
+        },
+        {
+          "specifier": "@/lib/business/request-security",
+          "path": "src/lib/business/request-security.ts"
+        },
+        {
+          "specifier": "@/lib/contracts/admin-accounts",
+          "path": "src/lib/contracts/admin-accounts.ts"
+        },
+        {
+          "specifier": "@/lib/db",
+          "path": "src/lib/db.ts"
+        },
+        {
+          "specifier": "@/lib/env",
+          "path": "src/lib/env.ts"
+        }
+      ]
+    },
+    {
+      "path": "src/app/api/admin/accounts/[id]/route.ts",
+      "blobSha": "1011180090c905220259ea9c6963e8c5ceec2c1b",
+      "reviewed": true,
+      "functions": [
+        "loadAccountItem",
+        "PATCH"
+      ],
+      "exportedSymbols": [
+        "dynamic"
+      ],
+      "httpMethods": [
+        "PATCH"
+      ],
+      "reexports": [],
+      "dependencies": [
+        {
+          "specifier": "server-only",
+          "path": null
+        },
+        {
+          "specifier": "next/headers",
+          "path": null
+        },
+        {
+          "specifier": "next/server",
+          "path": null
+        },
+        {
+          "specifier": "@/lib/auth",
+          "path": "src/lib/auth.ts"
+        },
+        {
+          "specifier": "@/lib/business/admin-accounts",
+          "path": "src/lib/business/admin-accounts.ts"
+        },
+        {
+          "specifier": "@/lib/business/api-errors",
+          "path": "src/lib/business/api-errors.ts"
+        },
+        {
+          "specifier": "@/lib/business/request-body",
+          "path": "src/lib/business/request-body.ts"
+        },
+        {
+          "specifier": "@/lib/business/request-security",
+          "path": "src/lib/business/request-security.ts"
+        },
+        {
+          "specifier": "@/lib/contracts/admin-accounts",
+          "path": "src/lib/contracts/admin-accounts.ts"
+        },
+        {
+          "specifier": "@/lib/db",
+          "path": "src/lib/db.ts"
+        }
+      ]
+    },
+    {
+      "path": "src/app/api/admin/accounts/route.ts",
+      "blobSha": "2b4bffff27404904e4682bed0cbcce5db1cd88aa",
+      "reviewed": true,
+      "functions": [
+        "loadAccountItem",
+        "sendSetupLink",
+        "isDuplicateUserError",
+        "GET",
+        "POST"
+      ],
+      "exportedSymbols": [
+        "dynamic"
+      ],
+      "httpMethods": [
+        "GET",
+        "POST"
+      ],
+      "reexports": [],
+      "dependencies": [
+        {
+          "specifier": "server-only",
+          "path": null
+        },
+        {
+          "specifier": "next/headers",
+          "path": null
+        },
+        {
+          "specifier": "next/server",
+          "path": null
+        },
+        {
+          "specifier": "@/lib/auth",
+          "path": "src/lib/auth.ts"
+        },
+        {
+          "specifier": "@/lib/business/admin-accounts",
+          "path": "src/lib/business/admin-accounts.ts"
+        },
+        {
+          "specifier": "@/lib/business/api-errors",
+          "path": "src/lib/business/api-errors.ts"
+        },
+        {
+          "specifier": "@/lib/business/request-body",
+          "path": "src/lib/business/request-body.ts"
+        },
+        {
+          "specifier": "@/lib/business/request-security",
+          "path": "src/lib/business/request-security.ts"
+        },
+        {
+          "specifier": "@/lib/contracts/admin-accounts",
+          "path": "src/lib/contracts/admin-accounts.ts"
+        },
+        {
+          "specifier": "@/lib/db",
+          "path": "src/lib/db.ts"
+        },
+        {
+          "specifier": "@/lib/env",
+          "path": "src/lib/env.ts"
+        }
+      ]
+    },
+    {
+      "path": "src/app/api/admin/carrier-documents/route.ts",
+      "blobSha": "4d0f0677c9f5a2576a2a16131fddfcf7b9f88911",
+      "reviewed": true,
+      "functions": [
+        "GET"
+      ],
+      "exportedSymbols": [
+        "dynamic"
+      ],
+      "httpMethods": [
+        "GET"
+      ],
+      "reexports": [],
+      "dependencies": [
+        {
+          "specifier": "server-only",
+          "path": null
+        },
+        {
+          "specifier": "next/server",
+          "path": null
+        },
+        {
+          "specifier": "@/lib/business/admin-accounts",
+          "path": "src/lib/business/admin-accounts.ts"
+        },
+        {
+          "specifier": "@/lib/business/api-errors",
+          "path": "src/lib/business/api-errors.ts"
+        },
+        {
+          "specifier": "@/lib/contracts/admin-carrier-documents",
+          "path": "src/lib/contracts/admin-carrier-documents.ts"
+        },
+        {
+          "specifier": "@/lib/db",
+          "path": "src/lib/db.ts"
+        }
+      ]
+    },
+    {
+      "path": "src/app/api/admin/carrier-leads/[id]/route.ts",
+      "blobSha": "86805b8573bde11dd683c0ea2f12c1941f62fec5",
+      "reviewed": true,
+      "functions": [
+        "GET"
+      ],
+      "exportedSymbols": [
+        "dynamic"
+      ],
+      "httpMethods": [
+        "GET"
+      ],
+      "reexports": [],
+      "dependencies": [
+        {
+          "specifier": "server-only",
+          "path": null
+        },
+        {
+          "specifier": "next/server",
+          "path": null
+        },
+        {
+          "specifier": "@/lib/business/admin-accounts",
+          "path": "src/lib/business/admin-accounts.ts"
+        },
+        {
+          "specifier": "@/lib/business/admin-lead-aggregation",
+          "path": "src/lib/business/admin-lead-aggregation.ts"
+        },
+        {
+          "specifier": "@/lib/business/api-errors",
+          "path": "src/lib/business/api-errors.ts"
+        },
+        {
+          "specifier": "@/lib/contracts/admin-carrier-leads",
+          "path": "src/lib/contracts/admin-carrier-leads.ts"
+        }
+      ]
+    },
+    {
+      "path": "src/app/api/admin/carrier-leads/export/route.ts",
+      "blobSha": "ad57dfb8a4e43b3cedd626aec26f137bccabf83e",
+      "reviewed": true,
+      "functions": [
+        "parseQuery",
+        "GET"
+      ],
+      "exportedSymbols": [
+        "dynamic"
+      ],
+      "httpMethods": [
+        "GET"
+      ],
+      "reexports": [],
+      "dependencies": [
+        {
+          "specifier": "server-only",
+          "path": null
+        },
+        {
+          "specifier": "next/server",
+          "path": null
+        },
+        {
+          "specifier": "@/lib/business/admin-accounts",
+          "path": "src/lib/business/admin-accounts.ts"
+        },
+        {
+          "specifier": "@/lib/business/admin-lead-aggregation",
+          "path": "src/lib/business/admin-lead-aggregation.ts"
+        },
+        {
+          "specifier": "@/lib/business/api-errors",
+          "path": "src/lib/business/api-errors.ts"
+        },
+        {
+          "specifier": "@/lib/contracts/admin-carrier-leads",
+          "path": "src/lib/contracts/admin-carrier-leads.ts"
+        },
+        {
+          "specifier": "@/modules/csv-export/contracts",
+          "path": "src/modules/csv-export/contracts.ts"
+        },
+        {
+          "specifier": "@/modules/csv-export/serialization",
+          "path": "src/modules/csv-export/serialization.ts"
+        }
+      ]
+    },
+    {
+      "path": "src/app/api/admin/carrier-leads/route.ts",
+      "blobSha": "e09572f81db454ecd13b63adbb3ceafffdedfa17",
+      "reviewed": true,
+      "functions": [
+        "parseQuery",
+        "GET",
+        "PATCH"
+      ],
+      "exportedSymbols": [
+        "dynamic"
+      ],
+      "httpMethods": [
+        "GET",
+        "PATCH"
+      ],
+      "reexports": [],
+      "dependencies": [
+        {
+          "specifier": "server-only",
+          "path": null
+        },
+        {
+          "specifier": "next/server",
+          "path": null
+        },
+        {
+          "specifier": "@/lib/business/admin-accounts",
+          "path": "src/lib/business/admin-accounts.ts"
+        },
+        {
+          "specifier": "@/lib/business/admin-lead-aggregation",
+          "path": "src/lib/business/admin-lead-aggregation.ts"
+        },
+        {
+          "specifier": "@/lib/business/api-errors",
+          "path": "src/lib/business/api-errors.ts"
+        },
+        {
+          "specifier": "@/lib/business/request-body",
+          "path": "src/lib/business/request-body.ts"
+        },
+        {
+          "specifier": "@/lib/business/request-security",
+          "path": "src/lib/business/request-security.ts"
+        },
+        {
+          "specifier": "@/lib/contracts/admin-carrier-leads",
+          "path": "src/lib/contracts/admin-carrier-leads.ts"
+        },
+        {
+          "specifier": "@/lib/db",
+          "path": "src/lib/db.ts"
+        }
+      ]
+    },
+    {
+      "path": "src/app/api/admin/carrier-verification/[id]/route.ts",
+      "blobSha": "1dfa093ac87b96aa6b029b2284f0b0e4f667ab29",
+      "reviewed": true,
+      "functions": [
+        "PATCH",
+        "DELETE"
+      ],
+      "exportedSymbols": [
+        "dynamic"
+      ],
+      "httpMethods": [
+        "PATCH",
+        "DELETE"
+      ],
+      "reexports": [],
+      "dependencies": [
+        {
+          "specifier": "server-only",
+          "path": null
+        },
+        {
+          "specifier": "next/server",
+          "path": null
+        },
+        {
+          "specifier": "@/lib/business/admin-accounts",
+          "path": "src/lib/business/admin-accounts.ts"
+        },
+        {
+          "specifier": "@/lib/business/api-errors",
+          "path": "src/lib/business/api-errors.ts"
+        },
+        {
+          "specifier": "@/lib/business/request-body",
+          "path": "src/lib/business/request-body.ts"
+        },
+        {
+          "specifier": "@/lib/business/request-security",
+          "path": "src/lib/business/request-security.ts"
+        },
+        {
+          "specifier": "@/lib/contracts/carrier-verification",
+          "path": "src/lib/contracts/carrier-verification.ts"
+        },
+        {
+          "specifier": "@/lib/db",
+          "path": "src/lib/db.ts"
+        }
+      ]
+    },
+    {
+      "path": "src/app/api/admin/carrier-verification/bulk-delete/route.ts",
+      "blobSha": "30b758e44660bd84eefff796e73f0cfa93a77233",
+      "reviewed": true,
+      "functions": [
+        "POST"
+      ],
+      "exportedSymbols": [
+        "dynamic"
+      ],
+      "httpMethods": [
+        "POST"
+      ],
+      "reexports": [],
+      "dependencies": [
+        {
+          "specifier": "server-only",
+          "path": null
+        },
+        {
+          "specifier": "next/server",
+          "path": null
+        },
+        {
+          "specifier": "@/lib/business/admin-accounts",
+          "path": "src/lib/business/admin-accounts.ts"
+        },
+        {
+          "specifier": "@/lib/business/api-errors",
+          "path": "src/lib/business/api-errors.ts"
+        },
+        {
+          "specifier": "@/lib/business/request-body",
+          "path": "src/lib/business/request-body.ts"
+        },
+        {
+          "specifier": "@/lib/business/request-security",
+          "path": "src/lib/business/request-security.ts"
+        },
+        {
+          "specifier": "@/lib/contracts/carrier-verification",
+          "path": "src/lib/contracts/carrier-verification.ts"
+        },
+        {
+          "specifier": "@/lib/db",
+          "path": "src/lib/db.ts"
+        }
+      ]
+    },
+    {
+      "path": "src/app/api/admin/carrier-verification/delete-unverifiable/route.ts",
+      "blobSha": "7883c046889b4643efe6c6a4b52bfb9038e1942c",
+      "reviewed": true,
+      "functions": [
+        "emptyStringOrNull",
+        "nullField",
+        "nullJson",
+        "POST"
+      ],
+      "exportedSymbols": [
+        "dynamic"
+      ],
+      "httpMethods": [
+        "POST"
+      ],
+      "reexports": [],
+      "dependencies": [
+        {
+          "specifier": "server-only",
+          "path": null
+        },
+        {
+          "specifier": "@prisma/client",
+          "path": null
+        },
+        {
+          "specifier": "next/server",
+          "path": null
+        },
+        {
+          "specifier": "@/lib/business/admin-accounts",
+          "path": "src/lib/business/admin-accounts.ts"
+        },
+        {
+          "specifier": "@/lib/business/api-errors",
+          "path": "src/lib/business/api-errors.ts"
+        },
+        {
+          "specifier": "@/lib/business/request-security",
+          "path": "src/lib/business/request-security.ts"
+        },
+        {
+          "specifier": "@/lib/contracts/carrier-verification",
+          "path": "src/lib/contracts/carrier-verification.ts"
+        },
+        {
+          "specifier": "@/lib/db",
+          "path": "src/lib/db.ts"
+        }
+      ]
+    },
+    {
+      "path": "src/app/api/admin/carrier-verification/route.ts",
+      "blobSha": "f5b3d1834d12911874f646a653306447a6a77d87",
+      "reviewed": true,
+      "functions": [
+        "GET",
+        "POST",
+        "serialize",
+        "deriveStatus"
+      ],
+      "exportedSymbols": [
+        "dynamic"
+      ],
+      "httpMethods": [
+        "GET",
+        "POST"
+      ],
+      "reexports": [],
+      "dependencies": [
+        {
+          "specifier": "server-only",
+          "path": null
+        },
+        {
+          "specifier": "next/server",
+          "path": null
+        },
+        {
+          "specifier": "@/lib/business/admin-accounts",
+          "path": "src/lib/business/admin-accounts.ts"
+        },
+        {
+          "specifier": "@/lib/business/api-errors",
+          "path": "src/lib/business/api-errors.ts"
+        },
+        {
+          "specifier": "@/lib/business/carrier-search",
+          "path": "src/lib/business/carrier-search.ts"
+        },
+        {
+          "specifier": "@/lib/business/request-body",
+          "path": "src/lib/business/request-body.ts"
+        },
+        {
+          "specifier": "@/lib/business/request-security",
+          "path": "src/lib/business/request-security.ts"
+        },
+        {
+          "specifier": "@/lib/contracts/carrier-verification",
+          "path": "src/lib/contracts/carrier-verification.ts"
+        },
+        {
+          "specifier": "@/lib/db",
+          "path": "src/lib/db.ts"
+        }
+      ]
+    },
+    {
+      "path": "src/app/api/admin/carrier-verification/verify/route.ts",
+      "blobSha": "112457c8c6e382bed10fb613d5cd1baef91c74b9",
+      "reviewed": true,
+      "functions": [
+        "serialize",
+        "deriveStatus",
+        "snapshotContact",
+        "notifyOwnerIfUnverifiedTransition",
+        "snapshotFromCarrier",
+        "POST"
+      ],
+      "exportedSymbols": [
+        "dynamic"
+      ],
+      "httpMethods": [
+        "POST"
+      ],
+      "reexports": [],
+      "dependencies": [
+        {
+          "specifier": "server-only",
+          "path": null
+        },
+        {
+          "specifier": "@prisma/client",
+          "path": null
+        },
+        {
+          "specifier": "next/server",
+          "path": null
+        },
+        {
+          "specifier": "@/lib/business/admin-accounts",
+          "path": "src/lib/business/admin-accounts.ts"
+        },
+        {
+          "specifier": "@/lib/business/apply-carrier-verification",
+          "path": "src/lib/business/apply-carrier-verification.ts"
+        },
+        {
+          "specifier": "@/lib/business/request-body",
+          "path": "src/lib/business/request-body.ts"
+        },
+        {
+          "specifier": "@/lib/business/request-security",
+          "path": "src/lib/business/request-security.ts"
+        },
+        {
+          "specifier": "@/lib/contracts/carrier-verification",
+          "path": "src/lib/contracts/carrier-verification.ts"
+        },
+        {
+          "specifier": "@/lib/db",
+          "path": "src/lib/db.ts"
+        },
+        {
+          "specifier": "@/lib/email/send",
+          "path": "src/lib/email/send.ts"
+        },
+        {
+          "specifier": "@/lib/email/templates",
+          "path": "src/lib/email/templates.ts"
+        },
+        {
+          "specifier": "@/lib/env",
+          "path": "src/lib/env.ts"
+        }
+      ]
+    },
+    {
+      "path": "src/app/api/admin/data-modules/route.ts",
+      "blobSha": "c322346d311437871f0053a2e8ac8c438a741f26",
+      "reviewed": true,
+      "functions": [
+        "GET",
+        "PUT",
+        "loadConfiguration",
+        "flattenErrors",
+        "isModuleKey",
+        "isRole",
+        "isEffect"
+      ],
+      "exportedSymbols": [
+        "dynamic"
+      ],
+      "httpMethods": [
+        "GET",
+        "PUT"
+      ],
+      "reexports": [],
+      "dependencies": [
+        {
+          "specifier": "server-only",
+          "path": null
+        },
+        {
+          "specifier": "next/server",
+          "path": null
+        },
+        {
+          "specifier": "@/lib/business/admin-accounts",
+          "path": "src/lib/business/admin-accounts.ts"
+        },
+        {
+          "specifier": "@/lib/business/api-errors",
+          "path": "src/lib/business/api-errors.ts"
+        },
+        {
+          "specifier": "@/lib/business/request-body",
+          "path": "src/lib/business/request-body.ts"
+        },
+        {
+          "specifier": "@/lib/business/request-security",
+          "path": "src/lib/business/request-security.ts"
+        },
+        {
+          "specifier": "@/lib/contracts/admin-data-modules",
+          "path": "src/lib/contracts/admin-data-modules.ts"
+        },
+        {
+          "specifier": "@/lib/db",
+          "path": "src/lib/db.ts"
+        }
+      ]
+    },
+    {
+      "path": "src/app/api/admin/invoice-payments/[id]/route.ts",
+      "blobSha": "3cc44a7a54a6d0fcc15f01f3dfb7e6064a7d3ab4",
+      "reviewed": true,
+      "functions": [
+        "PATCH",
+        "isUniqueViolation"
+      ],
+      "exportedSymbols": [
+        "dynamic"
+      ],
+      "httpMethods": [
+        "PATCH"
+      ],
+      "reexports": [],
+      "dependencies": [
+        {
+          "specifier": "server-only",
+          "path": null
+        },
+        {
+          "specifier": "next/server",
+          "path": null
+        },
+        {
+          "specifier": "@/lib/business/admin-accounts",
+          "path": "src/lib/business/admin-accounts.ts"
+        },
+        {
+          "specifier": "@/lib/business/api-errors",
+          "path": "src/lib/business/api-errors.ts"
+        },
+        {
+          "specifier": "@/lib/business/invoice-payments",
+          "path": "src/lib/business/invoice-payments.ts"
+        },
+        {
+          "specifier": "@/lib/business/request-body",
+          "path": "src/lib/business/request-body.ts"
+        },
+        {
+          "specifier": "@/lib/business/request-security",
+          "path": "src/lib/business/request-security.ts"
+        },
+        {
+          "specifier": "@/lib/contracts/invoice-payments",
+          "path": "src/lib/contracts/invoice-payments.ts"
+        },
+        {
+          "specifier": "@/lib/db",
+          "path": "src/lib/db.ts"
+        }
+      ]
+    },
+    {
+      "path": "src/app/api/admin/invoice-payments/carriers/route.ts",
+      "blobSha": "5cd84504de75e75cd399c41ff24530662d462f6a",
+      "reviewed": true,
+      "functions": [
+        "POST"
+      ],
+      "exportedSymbols": [
+        "dynamic"
+      ],
+      "httpMethods": [
+        "POST"
+      ],
+      "reexports": [],
+      "dependencies": [
+        {
+          "specifier": "server-only",
+          "path": null
+        },
+        {
+          "specifier": "next/server",
+          "path": null
+        },
+        {
+          "specifier": "@/lib/business/admin-accounts",
+          "path": "src/lib/business/admin-accounts.ts"
+        },
+        {
+          "specifier": "@/lib/business/api-errors",
+          "path": "src/lib/business/api-errors.ts"
+        },
+        {
+          "specifier": "@/lib/business/request-body",
+          "path": "src/lib/business/request-body.ts"
+        },
+        {
+          "specifier": "@/lib/business/request-security",
+          "path": "src/lib/business/request-security.ts"
+        },
+        {
+          "specifier": "@/lib/contracts/invoice-payments",
+          "path": "src/lib/contracts/invoice-payments.ts"
+        },
+        {
+          "specifier": "@/lib/db",
+          "path": "src/lib/db.ts"
+        }
+      ]
+    },
+    {
+      "path": "src/app/api/admin/invoice-payments/route.ts",
+      "blobSha": "40b04236d24f8734a4f317c4e4fc18dc6582fd1f",
+      "reviewed": true,
+      "functions": [
+        "GET",
+        "POST",
+        "isUniqueViolation",
+        "flattenErrors"
+      ],
+      "exportedSymbols": [
+        "dynamic"
+      ],
+      "httpMethods": [
+        "GET",
+        "POST"
+      ],
+      "reexports": [],
+      "dependencies": [
+        {
+          "specifier": "server-only",
+          "path": null
+        },
+        {
+          "specifier": "next/server",
+          "path": null
+        },
+        {
+          "specifier": "@/lib/business/admin-accounts",
+          "path": "src/lib/business/admin-accounts.ts"
+        },
+        {
+          "specifier": "@/lib/business/api-errors",
+          "path": "src/lib/business/api-errors.ts"
+        },
+        {
+          "specifier": "@/lib/business/invoice-payments",
+          "path": "src/lib/business/invoice-payments.ts"
+        },
+        {
+          "specifier": "@/lib/business/request-body",
+          "path": "src/lib/business/request-body.ts"
+        },
+        {
+          "specifier": "@/lib/business/request-security",
+          "path": "src/lib/business/request-security.ts"
+        },
+        {
+          "specifier": "@/lib/contracts/invoice-payments",
+          "path": "src/lib/contracts/invoice-payments.ts"
+        },
+        {
+          "specifier": "@/lib/db",
+          "path": "src/lib/db.ts"
+        }
+      ]
+    },
+    {
+      "path": "src/app/api/admin/loads/[id]/pod/route.ts",
+      "blobSha": "74430c4c8f54c024401a2bb999cb64c1ea904f6a",
+      "reviewed": true,
+      "functions": [
+        "POST"
+      ],
+      "exportedSymbols": [
+        "dynamic"
+      ],
+      "httpMethods": [
+        "POST"
+      ],
+      "reexports": [],
+      "dependencies": [
+        {
+          "specifier": "server-only",
+          "path": null
+        },
+        {
+          "specifier": "next/server",
+          "path": null
+        },
+        {
+          "specifier": "@/lib/business/admin-accounts",
+          "path": "src/lib/business/admin-accounts.ts"
+        },
+        {
+          "specifier": "@/lib/business/api-errors",
+          "path": "src/lib/business/api-errors.ts"
+        },
+        {
+          "specifier": "@/lib/business/request-body",
+          "path": "src/lib/business/request-body.ts"
+        },
+        {
+          "specifier": "@/lib/business/request-security",
+          "path": "src/lib/business/request-security.ts"
+        },
+        {
+          "specifier": "@/lib/contracts/loads",
+          "path": "src/lib/contracts/loads.ts"
+        },
+        {
+          "specifier": "@/lib/db",
+          "path": "src/lib/db.ts"
+        },
+        {
+          "specifier": "@/lib/same-origin",
+          "path": "src/lib/same-origin.ts"
+        }
+      ]
+    },
+    {
+      "path": "src/app/api/admin/loads/[id]/route.ts",
+      "blobSha": "4a61020e67fd176fa09f9d007c17897829d5eb3a",
+      "reviewed": true,
+      "functions": [
+        "PATCH",
+        "serializeLoad",
+        "flattenErrors"
+      ],
+      "exportedSymbols": [
+        "dynamic"
+      ],
+      "httpMethods": [
+        "PATCH"
+      ],
+      "reexports": [],
+      "dependencies": [
+        {
+          "specifier": "server-only",
+          "path": null
+        },
+        {
+          "specifier": "next/server",
+          "path": null
+        },
+        {
+          "specifier": "@/lib/business/admin-accounts",
+          "path": "src/lib/business/admin-accounts.ts"
+        },
+        {
+          "specifier": "@/lib/business/api-errors",
+          "path": "src/lib/business/api-errors.ts"
+        },
+        {
+          "specifier": "@/lib/business/load-revenue",
+          "path": "src/lib/business/load-revenue.ts"
+        },
+        {
+          "specifier": "@/lib/business/request-body",
+          "path": "src/lib/business/request-body.ts"
+        },
+        {
+          "specifier": "@/lib/business/request-security",
+          "path": "src/lib/business/request-security.ts"
+        },
+        {
+          "specifier": "@/lib/contracts/loads",
+          "path": "src/lib/contracts/loads.ts"
+        },
+        {
+          "specifier": "@/lib/db",
+          "path": "src/lib/db.ts"
+        }
+      ]
+    },
+    {
+      "path": "src/app/api/admin/loads/route.ts",
+      "blobSha": "123b8d803786db3aee1a864b9640ae6553b6b5a9",
+      "reviewed": true,
+      "functions": [
+        "GET",
+        "POST",
+        "serializeAdminLoad",
+        "carrierLabel",
+        "flattenErrors"
+      ],
+      "exportedSymbols": [
+        "dynamic"
+      ],
+      "httpMethods": [
+        "GET",
+        "POST"
+      ],
+      "reexports": [],
+      "dependencies": [
+        {
+          "specifier": "server-only",
+          "path": null
+        },
+        {
+          "specifier": "next/server",
+          "path": null
+        },
+        {
+          "specifier": "@/lib/business/admin-accounts",
+          "path": "src/lib/business/admin-accounts.ts"
+        },
+        {
+          "specifier": "@/lib/business/admin-loads-query",
+          "path": "src/lib/business/admin-loads-query.ts"
+        },
+        {
+          "specifier": "@/lib/business/api-errors",
+          "path": "src/lib/business/api-errors.ts"
+        },
+        {
+          "specifier": "@/lib/business/load-revenue",
+          "path": "src/lib/business/load-revenue.ts"
+        },
+        {
+          "specifier": "@/lib/business/request-body",
+          "path": "src/lib/business/request-body.ts"
+        },
+        {
+          "specifier": "@/lib/business/request-security",
+          "path": "src/lib/business/request-security.ts"
+        },
+        {
+          "specifier": "@/lib/contracts/loads",
+          "path": "src/lib/contracts/loads.ts"
+        },
+        {
+          "specifier": "@/lib/db",
+          "path": "src/lib/db.ts"
+        },
+        {
+          "specifier": "@/lib/email/send",
+          "path": "src/lib/email/send.ts"
+        },
+        {
+          "specifier": "@/lib/email/templates",
+          "path": "src/lib/email/templates.ts"
+        }
+      ]
+    },
+    {
+      "path": "src/app/api/admin/metrics/route.ts",
+      "blobSha": "375d155b21f04db16931c33df6f4bcd0e21037cd",
+      "reviewed": true,
+      "functions": [
+        "GET",
+        "PUT",
+        "authorize",
+        "serializeConfiguration",
+        "flattenErrors"
+      ],
+      "exportedSymbols": [
+        "dynamic"
+      ],
+      "httpMethods": [
+        "GET",
+        "PUT"
+      ],
+      "reexports": [],
+      "dependencies": [
+        {
+          "specifier": "server-only",
+          "path": null
+        },
+        {
+          "specifier": "next/server",
+          "path": null
+        },
+        {
+          "specifier": "@/lib/business/admin-accounts",
+          "path": "src/lib/business/admin-accounts.ts"
+        },
+        {
+          "specifier": "@/lib/business/admin-metrics",
+          "path": "src/lib/business/admin-metrics.ts"
+        },
+        {
+          "specifier": "@/lib/business/api-errors",
+          "path": "src/lib/business/api-errors.ts"
+        },
+        {
+          "specifier": "@/lib/business/request-body",
+          "path": "src/lib/business/request-body.ts"
+        },
+        {
+          "specifier": "@/lib/business/request-security",
+          "path": "src/lib/business/request-security.ts"
+        },
+        {
+          "specifier": "@/lib/contracts/admin-metrics",
+          "path": "src/lib/contracts/admin-metrics.ts"
+        },
+        {
+          "specifier": "@/lib/db",
+          "path": "src/lib/db.ts"
+        }
+      ]
+    },
+    {
+      "path": "src/app/api/admin/service-intake/[id]/reply/route.ts",
+      "blobSha": "462cbfd19d98d1866c860ded7d55b6573fb67be4",
+      "reviewed": true,
+      "functions": [
+        "jsonError",
+        "isAdminRole",
+        "POST"
+      ],
+      "exportedSymbols": [],
+      "httpMethods": [
+        "POST"
+      ],
+      "reexports": [],
+      "dependencies": [
+        {
+          "specifier": "server-only",
+          "path": null
+        },
+        {
+          "specifier": "next/server",
+          "path": null
+        },
+        {
+          "specifier": "zod",
+          "path": null
+        },
+        {
+          "specifier": "@/lib/business/request-body",
+          "path": "src/lib/business/request-body.ts"
+        },
+        {
+          "specifier": "@/lib/business/request-security",
+          "path": "src/lib/business/request-security.ts"
+        },
+        {
+          "specifier": "@/lib/contracts/service-intake-reply",
+          "path": "src/lib/contracts/service-intake-reply.ts"
+        },
+        {
+          "specifier": "@/lib/db",
+          "path": "src/lib/db.ts"
+        },
+        {
+          "specifier": "@/lib/email/send",
+          "path": "src/lib/email/send.ts"
+        },
+        {
+          "specifier": "@/lib/email/templates",
+          "path": "src/lib/email/templates.ts"
+        },
+        {
+          "specifier": "@/lib/service-intake-config/server",
+          "path": "src/lib/service-intake-config/server.ts"
+        }
+      ]
+    },
+    {
+      "path": "src/app/api/admin/service-intake/[id]/retry/route.ts",
+      "blobSha": "49ec3845960c3ff2e902e04f51d4123d1e6b89d5",
+      "reviewed": true,
+      "functions": [],
+      "exportedSymbols": [],
+      "httpMethods": [],
+      "reexports": [
+        {
+          "symbols": "POST",
+          "source": "@/modules/service-intake/retry-route"
+        }
+      ],
+      "dependencies": [
+        {
+          "specifier": "@/modules/service-intake/retry-route",
+          "path": "src/modules/service-intake/retry-route.ts"
+        }
+      ]
+    },
+    {
+      "path": "src/app/api/admin/service-intake/[id]/route.ts",
+      "blobSha": "d2434fa4b6c39e608ffcc02cef8204daf22e32e2",
+      "reviewed": true,
+      "functions": [],
+      "exportedSymbols": [],
+      "httpMethods": [],
+      "reexports": [
+        {
+          "symbols": "GET, PATCH",
+          "source": "@/modules/service-intake/detail-route"
+        }
+      ],
+      "dependencies": [
+        {
+          "specifier": "@/modules/service-intake/detail-route",
+          "path": "src/modules/service-intake/detail-route.ts"
+        }
+      ]
+    },
+    {
+      "path": "src/app/api/admin/service-intake/route.ts",
+      "blobSha": "c93fe7707b5990741d4346612680f22bac5614bf",
+      "reviewed": true,
+      "functions": [],
+      "exportedSymbols": [],
+      "httpMethods": [],
+      "reexports": [
+        {
+          "symbols": "GET",
+          "source": "@/modules/service-intake/admin-route"
+        }
+      ],
+      "dependencies": [
+        {
+          "specifier": "@/modules/service-intake/admin-route",
+          "path": "src/modules/service-intake/admin-route.ts"
+        }
+      ]
+    },
+    {
+      "path": "src/app/api/admin/service-intake/summary/route.ts",
+      "blobSha": "6c1c66247093e3c7baae962ddf5a7aa353ce0b33",
+      "reviewed": true,
+      "functions": [
+        "GET"
+      ],
+      "exportedSymbols": [],
+      "httpMethods": [
+        "GET"
+      ],
+      "reexports": [],
+      "dependencies": [
+        {
+          "specifier": "@/lib/service-intake-config/server",
+          "path": "src/lib/service-intake-config/server.ts"
+        }
+      ]
+    },
+    {
+      "path": "src/app/api/admin/shortlisted-leads/route.ts",
+      "blobSha": "f27ea9144f12584abf9a4f95f1067d62817e7fdd",
+      "reviewed": true,
+      "functions": [
+        "GET",
+        "serialize",
+        "extractStringField"
+      ],
+      "exportedSymbols": [
+        "dynamic"
+      ],
+      "httpMethods": [
+        "GET"
+      ],
+      "reexports": [],
+      "dependencies": [
+        {
+          "specifier": "server-only",
+          "path": null
+        },
+        {
+          "specifier": "server-only",
+          "path": null
+        },
+        {
+          "specifier": "next/server",
+          "path": null
+        },
+        {
+          "specifier": "@/lib/business/admin-accounts",
+          "path": "src/lib/business/admin-accounts.ts"
+        },
+        {
+          "specifier": "@/lib/business/api-errors",
+          "path": "src/lib/business/api-errors.ts"
+        },
+        {
+          "specifier": "@/lib/contracts/shortlisted-leads",
+          "path": "src/lib/contracts/shortlisted-leads.ts"
+        },
+        {
+          "specifier": "@/lib/db",
+          "path": "src/lib/db.ts"
+        }
+      ]
+    },
+    {
+      "path": "src/app/api/admin/users/[id]/route.ts",
+      "blobSha": "01e11d6d0749baa3cb637c4f431b50e8ea7a7dab",
+      "reviewed": true,
+      "functions": [
+        "PATCH"
+      ],
+      "exportedSymbols": [
+        "dynamic"
+      ],
+      "httpMethods": [
+        "PATCH"
+      ],
+      "reexports": [],
+      "dependencies": [
+        {
+          "specifier": "server-only",
+          "path": null
+        },
+        {
+          "specifier": "next/headers",
+          "path": null
+        },
+        {
+          "specifier": "next/server",
+          "path": null
+        },
+        {
+          "specifier": "@/lib/auth",
+          "path": "src/lib/auth.ts"
+        },
+        {
+          "specifier": "@/lib/business/admin-accounts",
+          "path": "src/lib/business/admin-accounts.ts"
+        },
+        {
+          "specifier": "@/lib/business/admin-user-review",
+          "path": "src/lib/business/admin-user-review.ts"
+        },
+        {
+          "specifier": "@/lib/business/request-body",
+          "path": "src/lib/business/request-body.ts"
+        },
+        {
+          "specifier": "@/lib/business/request-security",
+          "path": "src/lib/business/request-security.ts"
+        },
+        {
+          "specifier": "@/lib/contracts/admin-users",
+          "path": "src/lib/contracts/admin-users.ts"
+        },
+        {
+          "specifier": "@/lib/db",
+          "path": "src/lib/db.ts"
+        }
+      ]
+    },
+    {
+      "path": "src/app/api/admin/users/route.ts",
+      "blobSha": "fb673e05659b6b9b3373baeefd48dd23dd6a108f",
+      "reviewed": true,
+      "functions": [
+        "GET"
+      ],
+      "exportedSymbols": [
+        "dynamic"
+      ],
+      "httpMethods": [
+        "GET"
+      ],
+      "reexports": [],
+      "dependencies": [
+        {
+          "specifier": "server-only",
+          "path": null
+        },
+        {
+          "specifier": "next/server",
+          "path": null
+        },
+        {
+          "specifier": "@/lib/business/admin-accounts",
+          "path": "src/lib/business/admin-accounts.ts"
+        },
+        {
+          "specifier": "@/lib/business/admin-user-review",
+          "path": "src/lib/business/admin-user-review.ts"
+        },
+        {
+          "specifier": "@/lib/business/api-errors",
+          "path": "src/lib/business/api-errors.ts"
+        },
+        {
+          "specifier": "@/lib/contracts/admin-users",
+          "path": "src/lib/contracts/admin-users.ts"
+        },
+        {
+          "specifier": "@/lib/db",
+          "path": "src/lib/db.ts"
+        },
+        {
+          "specifier": "@/lib/env",
+          "path": "src/lib/env.ts"
+        }
+      ]
+    },
+    {
+      "path": "src/components/custom/admin/accounts-view.tsx",
+      "blobSha": "4fa6c3a7af8e90b49617b960ffec92d706ca63d7",
+      "reviewed": true,
+      "functions": [
+        "inviteStatusLabel",
+        "displayDate",
+        "setPermission",
+        "AdminAccountsView",
+        "selectAccount",
+        "replaceAccount",
+        "createAccount",
+        "saveAccount",
+        "changeActiveState",
+        "resendInvitation",
+        "PermissionPicker"
+      ],
+      "exportedSymbols": [],
+      "httpMethods": [],
+      "reexports": [],
+      "dependencies": [
+        {
+          "specifier": "react",
+          "path": null
+        },
+        {
+          "specifier": "sonner",
+          "path": null
+        },
+        {
+          "specifier": "@/components/ui/badge",
+          "path": "src/components/ui/badge.tsx"
+        },
+        {
+          "specifier": "@/components/ui/button",
+          "path": "src/components/ui/button.tsx"
+        },
+        {
+          "specifier": "@/components/ui/checkbox",
+          "path": "src/components/ui/checkbox.tsx"
+        },
+        {
+          "specifier": "@/components/ui/input",
+          "path": "src/components/ui/input.tsx"
+        },
+        {
+          "specifier": "@/components/ui/label",
+          "path": "src/components/ui/label.tsx"
+        },
+        {
+          "specifier": "@/lib/api-client",
+          "path": "src/lib/api-client.ts"
+        },
+        {
+          "specifier": "@/lib/contracts/admin-accounts",
+          "path": "src/lib/contracts/admin-accounts.ts"
+        }
+      ]
+    },
+    {
+      "path": "src/components/custom/admin/carrier-documents-view.tsx",
+      "blobSha": "bc0c33f521af48040490635ae707f75e520360e3",
+      "reviewed": true,
+      "functions": [
+        "CarrierDocumentsView",
+        "formatBytes",
+        "formatUploadedAt"
+      ],
+      "exportedSymbols": [],
+      "httpMethods": [],
+      "reexports": [],
+      "dependencies": [
+        {
+          "specifier": "lucide-react",
+          "path": null
+        },
+        {
+          "specifier": "react",
+          "path": null
+        },
+        {
+          "specifier": "@/components/ui/badge",
+          "path": "src/components/ui/badge.tsx"
+        },
+        {
+          "specifier": "@/components/ui/button",
+          "path": "src/components/ui/button.tsx"
+        },
+        {
+          "specifier": "@/components/ui/card",
+          "path": "src/components/ui/card.tsx"
+        },
+        {
+          "specifier": "@/components/ui/input",
+          "path": "src/components/ui/input.tsx"
+        },
+        {
+          "specifier": "@/components/ui/table",
+          "path": "src/components/ui/table.tsx"
+        },
+        {
+          "specifier": "@/lib/api-client",
+          "path": "src/lib/api-client.ts"
+        },
+        {
+          "specifier": "@/lib/contracts/admin-carrier-documents",
+          "path": "src/lib/contracts/admin-carrier-documents.ts"
+        },
+        {
+          "specifier": "@/lib/contracts/carrier-documents",
+          "path": "src/lib/contracts/carrier-documents.ts"
+        }
+      ]
+    },
+    {
+      "path": "src/components/custom/admin/carrier-leads-view.tsx",
+      "blobSha": "d9788b3b9873cf096b2b0b19be7b3ce5d657427a",
+      "reviewed": true,
+      "functions": [
+        "CarrierLeadsView",
+        "exportLeads",
+        "changeSort",
+        "updateLead",
+        "LeadPagination",
+        "SortableHead",
+        "SourceBadges",
+        "LeadDetail",
+        "DetailField",
+        "LoadingState",
+        "EmptyState",
+        "sourceLabel",
+        "formatDate"
+      ],
+      "exportedSymbols": [],
+      "httpMethods": [],
+      "reexports": [],
+      "dependencies": [
+        {
+          "specifier": "lucide-react",
+          "path": null
+        },
+        {
+          "specifier": "react",
+          "path": null
+        },
+        {
+          "specifier": "sonner",
+          "path": null
+        },
+        {
+          "specifier": "@/components/ui/badge",
+          "path": "src/components/ui/badge.tsx"
+        },
+        {
+          "specifier": "@/components/ui/button",
+          "path": "src/components/ui/button.tsx"
+        },
+        {
+          "specifier": "@/components/ui/card",
+          "path": "src/components/ui/card.tsx"
+        },
+        {
+          "specifier": "@/components/ui/dialog",
+          "path": "src/components/ui/dialog.tsx"
+        },
+        {
+          "specifier": "@/components/ui/input",
+          "path": "src/components/ui/input.tsx"
+        },
+        {
+          "specifier": "@/components/ui/pagination",
+          "path": "src/components/ui/pagination.tsx"
+        },
+        {
+          "specifier": "@/components/ui/select",
+          "path": "src/components/ui/select.tsx"
+        },
+        {
+          "specifier": "@/components/ui/table",
+          "path": "src/components/ui/table.tsx"
+        },
+        {
+          "specifier": "@/components/ui/textarea",
+          "path": "src/components/ui/textarea.tsx"
+        },
+        {
+          "specifier": "@/lib/api-client",
+          "path": "src/lib/api-client.ts"
+        },
+        {
+          "specifier": "@/lib/contracts/admin-carrier-leads",
+          "path": "src/lib/contracts/admin-carrier-leads.ts"
+        },
+        {
+          "specifier": "@/modules/csv-export/download",
+          "path": "src/modules/csv-export/download.ts"
+        }
+      ]
+    },
+    {
+      "path": "src/components/custom/admin/carrier-verification-uploader.tsx",
+      "blobSha": "8eb7798bfb8dbff61f4883699dbd7d44c247e6b1",
+      "reviewed": true,
+      "functions": [
+        "parseLines",
+        "CarrierVerificationUploader"
+      ],
+      "exportedSymbols": [],
+      "httpMethods": [],
+      "reexports": [],
+      "dependencies": [
+        {
+          "specifier": "lucide-react",
+          "path": null
+        },
+        {
+          "specifier": "react",
+          "path": null
+        },
+        {
+          "specifier": "zod",
+          "path": null
+        },
+        {
+          "specifier": "@/components/ui/button",
+          "path": "src/components/ui/button.tsx"
+        },
+        {
+          "specifier": "@/components/ui/textarea",
+          "path": "src/components/ui/textarea.tsx"
+        },
+        {
+          "specifier": "@/lib/api-client",
+          "path": "src/lib/api-client.ts"
+        },
+        {
+          "specifier": "@/lib/contracts/carrier-verification",
+          "path": "src/lib/contracts/carrier-verification.ts"
+        }
+      ]
+    },
+    {
+      "path": "src/components/custom/admin/carrier-verifications-view.tsx",
+      "blobSha": "fd9741f96c98e521ee32e8cafc3b82bfb9ebc864",
+      "reviewed": true,
+      "functions": [
+        "defaultMotusSearchUrl",
+        "CarrierVerificationsView",
+        "TableCard",
+        "Row",
+        "StatusBadge",
+        "CoverageCell",
+        "formatCurrency",
+        "MotusCell",
+        "SourcesStrip",
+        "EntityMatchLine",
+        "Mcs150Line",
+        "UcrLine"
+      ],
+      "exportedSymbols": [],
+      "httpMethods": [],
+      "reexports": [],
+      "dependencies": [
+        {
+          "specifier": "lucide-react",
+          "path": null
+        },
+        {
+          "specifier": "react",
+          "path": null
+        },
+        {
+          "specifier": "sonner",
+          "path": null
+        },
+        {
+          "specifier": "zod",
+          "path": null
+        },
+        {
+          "specifier": "@/components/ui/badge",
+          "path": "src/components/ui/badge.tsx"
+        },
+        {
+          "specifier": "@/components/ui/button",
+          "path": "src/components/ui/button.tsx"
+        },
+        {
+          "specifier": "@/components/ui/card",
+          "path": "src/components/ui/card.tsx"
+        },
+        {
+          "specifier": "@/components/ui/checkbox",
+          "path": "src/components/ui/checkbox.tsx"
+        },
+        {
+          "specifier": "@/components/ui/dialog",
+          "path": "src/components/ui/dialog.tsx"
+        },
+        {
+          "specifier": "@/components/ui/separator",
+          "path": "src/components/ui/separator.tsx"
+        },
+        {
+          "specifier": "@/components/ui/table",
+          "path": "src/components/ui/table.tsx"
+        },
+        {
+          "specifier": "@/components/ui/tabs",
+          "path": "src/components/ui/tabs.tsx"
+        },
+        {
+          "specifier": "@/components/ui/tooltip",
+          "path": "src/components/ui/tooltip.tsx"
+        },
+        {
+          "specifier": "@/lib/api-client",
+          "path": "src/lib/api-client.ts"
+        },
+        {
+          "specifier": "@/lib/contracts/carrier-verification",
+          "path": "src/lib/contracts/carrier-verification.ts"
+        },
+        {
+          "specifier": "@/lib/utils",
+          "path": "src/lib/utils.ts"
+        },
+        {
+          "specifier": "./carrier-verification-uploader",
+          "path": "src/components/custom/admin/carrier-verification-uploader.tsx"
+        }
+      ]
+    },
+    {
+      "path": "src/components/custom/admin/data-modules-workflow.tsx",
+      "blobSha": "3c222a8d422bf01faf72089528db72d8ae2727ff",
+      "reviewed": true,
+      "functions": [
+        "DataModulesWorkflow",
+        "updateEnabled",
+        "updateRolePolicy",
+        "updateAccountPolicy",
+        "saveConfiguration",
+        "PolicySelect",
+        "roleLabel"
+      ],
+      "exportedSymbols": [],
+      "httpMethods": [],
+      "reexports": [],
+      "dependencies": [
+        {
+          "specifier": "react",
+          "path": null
+        },
+        {
+          "specifier": "sonner",
+          "path": null
+        },
+        {
+          "specifier": "@/components/ui/button",
+          "path": "src/components/ui/button.tsx"
+        },
+        {
+          "specifier": "@/lib/api-client",
+          "path": "src/lib/api-client.ts"
+        },
+        {
+          "specifier": "@/lib/contracts/admin-data-modules",
+          "path": "src/lib/contracts/admin-data-modules.ts"
+        }
+      ]
+    },
+    {
+      "path": "src/components/custom/admin/invoice-payments-view.tsx",
+      "blobSha": "a76c80fbd12f5558bf4604a19c970d96c1cdf242",
+      "reviewed": true,
+      "functions": [
+        "InvoicePaymentsView",
+        "select",
+        "createInvoice",
+        "createSavedCarrier",
+        "updateInvoice",
+        "carrierOptionValue",
+        "carrierAssociation",
+        "InvoiceSummary",
+        "AdminField",
+        "Detail",
+        "StatusBadge",
+        "parseAdminUsd",
+        "formatMoney",
+        "formatDate",
+        "firstIssue"
+      ],
+      "exportedSymbols": [],
+      "httpMethods": [],
+      "reexports": [],
+      "dependencies": [
+        {
+          "specifier": "react",
+          "path": null
+        },
+        {
+          "specifier": "sonner",
+          "path": null
+        },
+        {
+          "specifier": "@/components/ui/badge",
+          "path": "src/components/ui/badge.tsx"
+        },
+        {
+          "specifier": "@/components/ui/button",
+          "path": "src/components/ui/button.tsx"
+        },
+        {
+          "specifier": "@/components/ui/card",
+          "path": "src/components/ui/card.tsx"
+        },
+        {
+          "specifier": "@/components/ui/input",
+          "path": "src/components/ui/input.tsx"
+        },
+        {
+          "specifier": "@/components/ui/label",
+          "path": "src/components/ui/label.tsx"
+        },
+        {
+          "specifier": "@/lib/api-client",
+          "path": "src/lib/api-client.ts"
+        },
+        {
+          "specifier": "@/lib/contracts/invoice-payments",
+          "path": "src/lib/contracts/invoice-payments.ts"
+        }
+      ]
+    },
+    {
+      "path": "src/components/custom/admin/loads-view.tsx",
+      "blobSha": "ad0abb9ef782ef5b3f297c3935a73c38f64eb1c6",
+      "reviewed": true,
+      "functions": [
+        "LoadsView",
+        "createLoad",
+        "savePod",
+        "openEdit",
+        "closeEdit",
+        "saveEdit",
+        "advanceLoad",
+        "Metric",
+        "LoadsPagination",
+        "nextLoadStatus",
+        "formatStatus",
+        "formatCents",
+        "readErrorMessage"
+      ],
+      "exportedSymbols": [],
+      "httpMethods": [],
+      "reexports": [],
+      "dependencies": [
+        {
+          "specifier": "lucide-react",
+          "path": null
+        },
+        {
+          "specifier": "react",
+          "path": null
+        },
+        {
+          "specifier": "sonner",
+          "path": null
+        },
+        {
+          "specifier": "@/components/custom/csv-exporter",
+          "path": "src/components/custom/csv-exporter.tsx"
+        },
+        {
+          "specifier": "@/components/custom/dashboard/dashboard-card",
+          "path": "src/components/custom/dashboard/dashboard-card.tsx"
+        },
+        {
+          "specifier": "@/components/custom/file-upload-field",
+          "path": "src/components/custom/file-upload-field.tsx"
+        },
+        {
+          "specifier": "@/components/ui/badge",
+          "path": "src/components/ui/badge.tsx"
+        },
+        {
+          "specifier": "@/components/ui/button",
+          "path": "src/components/ui/button.tsx"
+        },
+        {
+          "specifier": "@/components/ui/dialog",
+          "path": "src/components/ui/dialog.tsx"
+        },
+        {
+          "specifier": "@/components/ui/input",
+          "path": "src/components/ui/input.tsx"
+        },
+        {
+          "specifier": "@/components/ui/pagination",
+          "path": "src/components/ui/pagination.tsx"
+        },
+        {
+          "specifier": "@/components/ui/select",
+          "path": "src/components/ui/select.tsx"
+        },
+        {
+          "specifier": "@/lib/api-client",
+          "path": "src/lib/api-client.ts"
+        },
+        {
+          "specifier": "@/lib/client-errors",
+          "path": "src/lib/client-errors.ts"
+        },
+        {
+          "specifier": "@/lib/contracts/loads",
+          "path": "src/lib/contracts/loads.ts"
+        },
+        {
+          "specifier": "@/modules/file-upload/client",
+          "path": "src/modules/file-upload/client.ts"
+        }
+      ]
+    },
+    {
+      "path": "src/components/custom/admin/shortlisted-leads-view.tsx",
+      "blobSha": "67ef4fcbecbd29b99d54823759ec7c3121771584",
+      "reviewed": true,
+      "functions": [
+        "ShortlistedLeadsView",
+        "matchesItem",
+        "Row",
+        "ContactLine",
+        "SourcesStrip"
+      ],
+      "exportedSymbols": [],
+      "httpMethods": [],
+      "reexports": [],
+      "dependencies": [
+        {
+          "specifier": "server-only",
+          "path": null
+        },
+        {
+          "specifier": "lucide-react",
+          "path": null
+        },
+        {
+          "specifier": "react",
+          "path": null
+        },
+        {
+          "specifier": "zod",
+          "path": null
+        },
+        {
+          "specifier": "@/components/ui/badge",
+          "path": "src/components/ui/badge.tsx"
+        },
+        {
+          "specifier": "@/components/ui/card",
+          "path": "src/components/ui/card.tsx"
+        },
+        {
+          "specifier": "@/components/ui/input",
+          "path": "src/components/ui/input.tsx"
+        },
+        {
+          "specifier": "@/components/ui/separator",
+          "path": "src/components/ui/separator.tsx"
+        },
+        {
+          "specifier": "@/components/ui/table",
+          "path": "src/components/ui/table.tsx"
+        },
+        {
+          "specifier": "@/lib/api-client",
+          "path": "src/lib/api-client.ts"
+        },
+        {
+          "specifier": "@/lib/contracts/shortlisted-leads",
+          "path": "src/lib/contracts/shortlisted-leads.ts"
+        }
+      ]
+    },
+    {
+      "path": "src/components/custom/admin/users-view.tsx",
+      "blobSha": "9de81c99b0b454b97192fb8b8e540e53b12b32ff",
+      "reviewed": true,
+      "functions": [
+        "formatDate",
+        "readError",
+        "readReasonError",
+        "EmailStatus",
+        "RestrictionStatus",
+        "AdminUsersView",
+        "submitSearch",
+        "updateRestriction",
+        "submitBan",
+        "renderAction"
+      ],
+      "exportedSymbols": [],
+      "httpMethods": [],
+      "reexports": [],
+      "dependencies": [
+        {
+          "specifier": "react",
+          "path": null
+        },
+        {
+          "specifier": "sonner",
+          "path": null
+        },
+        {
+          "specifier": "@/components/ui/badge",
+          "path": "src/components/ui/badge.tsx"
+        },
+        {
+          "specifier": "@/components/ui/button",
+          "path": "src/components/ui/button.tsx"
+        },
+        {
+          "specifier": "@/components/ui/input",
+          "path": "src/components/ui/input.tsx"
+        },
+        {
+          "specifier": "@/components/ui/textarea",
+          "path": "src/components/ui/textarea.tsx"
+        },
+        {
+          "specifier": "@/lib/api-client",
+          "path": "src/lib/api-client.ts"
+        },
+        {
+          "specifier": "@/lib/client-errors",
+          "path": "src/lib/client-errors.ts"
+        },
+        {
+          "specifier": "@/lib/contracts/admin-users",
+          "path": "src/lib/contracts/admin-users.ts"
+        }
+      ]
+    },
+    {
+      "path": "src/components/custom/dashboard/admin-metrics-workflow.tsx",
+      "blobSha": "4e84608b20646b4a148ac6e22fa09e578778734f",
+      "reviewed": true,
+      "functions": [
+        "AdminMetricsWorkflow",
+        "setMetricSelected",
+        "saveSelection",
+        "formatMetricValue"
+      ],
+      "exportedSymbols": [],
+      "httpMethods": [],
+      "reexports": [],
+      "dependencies": [
+        {
+          "specifier": "react",
+          "path": null
+        },
+        {
+          "specifier": "sonner",
+          "path": null
+        },
+        {
+          "specifier": "@/components/ui/button",
+          "path": "src/components/ui/button.tsx"
+        },
+        {
+          "specifier": "@/components/ui/checkbox",
+          "path": "src/components/ui/checkbox.tsx"
+        },
+        {
+          "specifier": "@/components/ui/dialog",
+          "path": "src/components/ui/dialog.tsx"
+        },
+        {
+          "specifier": "@/lib/api-client",
+          "path": "src/lib/api-client.ts"
+        },
+        {
+          "specifier": "@/lib/contracts/admin-metrics",
+          "path": "src/lib/contracts/admin-metrics.ts"
+        }
+      ]
+    },
+    {
+      "path": "src/components/custom/dashboard/admin-nav.tsx",
+      "blobSha": "09fc53e01acd98bc80ebc95c4d99f4f6174546c7",
+      "reviewed": true,
+      "functions": [
+        "AdminNav"
+      ],
+      "exportedSymbols": [],
+      "httpMethods": [],
+      "reexports": [],
+      "dependencies": [
+        {
+          "specifier": "lucide-react",
+          "path": null
+        },
+        {
+          "specifier": "next/link",
+          "path": null
+        },
+        {
+          "specifier": "next/navigation",
+          "path": null
+        },
+        {
+          "specifier": "@/lib/utils",
+          "path": "src/lib/utils.ts"
+        }
+      ]
+    },
+    {
+      "path": "src/components/custom/dashboard/admin-shell.tsx",
+      "blobSha": "b0c1bd184e3f89cda4545d01df6877ad50fda72c",
+      "reviewed": true,
+      "functions": [
+        "hasRole",
+        "AdminShell",
+        "handleSignOut"
+      ],
+      "exportedSymbols": [
+        "AdminShellProps"
+      ],
+      "httpMethods": [],
+      "reexports": [],
+      "dependencies": [
+        {
+          "specifier": "lucide-react",
+          "path": null
+        },
+        {
+          "specifier": "next/link",
+          "path": null
+        },
+        {
+          "specifier": "next/navigation",
+          "path": null
+        },
+        {
+          "specifier": "react",
+          "path": null
+        },
+        {
+          "specifier": "react",
+          "path": null
+        },
+        {
+          "specifier": "@/components/ui/button",
+          "path": "src/components/ui/button.tsx"
+        },
+        {
+          "specifier": "@/components/ui/separator",
+          "path": "src/components/ui/separator.tsx"
+        },
+        {
+          "specifier": "@/lib/auth-client",
+          "path": "src/lib/auth-client.ts"
+        },
+        {
+          "specifier": "./admin-nav",
+          "path": "src/components/custom/dashboard/admin-nav.tsx"
+        }
+      ]
+    },
+    {
+      "path": "src/lib/admin-guard.tsx",
+      "blobSha": "34598e2cc78babe72b69554509c00aa7a64a20de",
+      "reviewed": true,
+      "functions": [
+        "AdminGuard"
+      ],
+      "exportedSymbols": [],
+      "httpMethods": [],
+      "reexports": [],
+      "dependencies": [
+        {
+          "specifier": "react",
+          "path": null
+        },
+        {
+          "specifier": "@/lib/require-admin",
+          "path": "src/lib/require-admin.ts"
+        }
+      ]
+    },
+    {
+      "path": "src/lib/business/admin-accounts.ts",
+      "blobSha": "5338441301121e8b7df1dcafc369c2f1d89672fd",
+      "reviewed": true,
+      "functions": [
+        "hasRole",
+        "isCompanyOwner",
+        "getAdminAccess",
+        "getSignedInUser",
+        "getSignedInAdminAccess",
+        "requireAdminPermission",
+        "requireAdminOwner",
+        "hasAdminPermission"
+      ],
+      "exportedSymbols": [
+        "AdminSessionUser"
+      ],
+      "httpMethods": [],
+      "reexports": [],
+      "dependencies": [
+        {
+          "specifier": "server-only",
+          "path": null
+        },
+        {
+          "specifier": "next/headers",
+          "path": null
+        },
+        {
+          "specifier": "next/server",
+          "path": null
+        },
+        {
+          "specifier": "@/lib/auth",
+          "path": "src/lib/auth.ts"
+        },
+        {
+          "specifier": "@/lib/business/admin-data-modules",
+          "path": "src/lib/business/admin-data-modules.ts"
+        },
+        {
+          "specifier": "@/lib/contracts/admin-accounts",
+          "path": "src/lib/contracts/admin-accounts.ts"
+        },
+        {
+          "specifier": "@/lib/contracts/admin-data-modules",
+          "path": "src/lib/contracts/admin-data-modules.ts"
+        },
+        {
+          "specifier": "@/lib/db",
+          "path": "src/lib/db.ts"
+        },
+        {
+          "specifier": "@/lib/env",
+          "path": "src/lib/env.ts"
+        }
+      ]
+    },
+    {
+      "path": "src/lib/business/admin-data-modules.ts",
+      "blobSha": "bce98ced1a43c24e69a45cb39509d1eddda283c3",
+      "reviewed": true,
+      "functions": [
+        "resolveAdminDataModulePolicies",
+        "resolveStoredAdminDataModulePolicies",
+        "isModuleKey",
+        "isModuleRole",
+        "isEffect"
+      ],
+      "exportedSymbols": [
+        "AdminDataModuleAccessMap"
+      ],
+      "httpMethods": [],
+      "reexports": [],
+      "dependencies": [
+        {
+          "specifier": "server-only",
+          "path": null
+        },
+        {
+          "specifier": "@/lib/contracts/admin-accounts",
+          "path": "src/lib/contracts/admin-accounts.ts"
+        },
+        {
+          "specifier": "@/lib/contracts/admin-data-modules",
+          "path": "src/lib/contracts/admin-data-modules.ts"
+        },
+        {
+          "specifier": "@/lib/db",
+          "path": "src/lib/db.ts"
+        }
+      ]
+    },
+    {
+      "path": "src/lib/business/admin-lead-aggregation.ts",
+      "blobSha": "df387574f90257c5f56a12dc6160e39059990282",
+      "reviewed": true,
+      "functions": [
+        "clean",
+        "normalizeToken",
+        "normalizeEmail",
+        "normalizePhone",
+        "normalizeName",
+        "numberFromReference",
+        "explicitNumberFromReference",
+        "identityKeys",
+        "leadKey",
+        "displayName",
+        "companyMc",
+        "compareCandidates",
+        "chooseIdentity",
+        "mergedIdentity",
+        "sourceTitle",
+        "isRegulatoryKey",
+        "keyForPrefix",
+        "unionKeyGroups",
+        "stateStatus",
+        "readCandidates",
+        "groupCandidates",
+        "toItem",
+        "aggregateAdminLeads",
+        "getAdminLeadDetail",
+        "sortAdminLeads",
+        "groupStateForLead"
+      ],
+      "exportedSymbols": [
+        "AggregatedAdminLead"
+      ],
+      "httpMethods": [],
+      "reexports": [],
+      "dependencies": [
+        {
+          "specifier": "server-only",
+          "path": null
+        },
+        {
+          "specifier": "node:crypto",
+          "path": null
+        },
+        {
+          "specifier": "@/lib/contracts/admin-carrier-leads",
+          "path": "src/lib/contracts/admin-carrier-leads.ts"
+        },
+        {
+          "specifier": "@/lib/db",
+          "path": "src/lib/db.ts"
+        }
+      ]
+    },
+    {
+      "path": "src/lib/business/admin-loads-query.ts",
+      "blobSha": "714833f994eb810fd411fcd389cb8aed0910685e",
+      "reviewed": true,
+      "functions": [
+        "buildAdminLoadsWhere"
+      ],
+      "exportedSymbols": [],
+      "httpMethods": [],
+      "reexports": [],
+      "dependencies": [
+        {
+          "specifier": "server-only",
+          "path": null
+        },
+        {
+          "specifier": "@prisma/client",
+          "path": null
+        },
+        {
+          "specifier": "@/lib/contracts/loads",
+          "path": "src/lib/contracts/loads.ts"
+        }
+      ]
+    },
+    {
+      "path": "src/lib/business/admin-metrics.ts",
+      "blobSha": "148a453b46b77cd072f60828a5bc146c98e8db5d",
+      "reviewed": true,
+      "functions": [
+        "buildAdminMetricCatalog"
+      ],
+      "exportedSymbols": [],
+      "httpMethods": [],
+      "reexports": [],
+      "dependencies": [
+        {
+          "specifier": "@/lib/business/load-revenue",
+          "path": "src/lib/business/load-revenue.ts"
+        },
+        {
+          "specifier": "@/lib/contracts/admin-metrics",
+          "path": "src/lib/contracts/admin-metrics.ts"
+        }
+      ]
+    },
+    {
+      "path": "src/lib/business/admin-user-review.ts",
+      "blobSha": "aea90fdb6a87357bd634e79fcdce25b06eaf0f44",
+      "reviewed": true,
+      "functions": [
+        "isCustomerRole",
+        "buildAdminUsersWhere",
+        "getAdminUsersPage",
+        "toAdminUserItem"
+      ],
+      "exportedSymbols": [],
+      "httpMethods": [],
+      "reexports": [],
+      "dependencies": [
+        {
+          "specifier": "@prisma/client",
+          "path": null
+        },
+        {
+          "specifier": "@/lib/contracts/admin-users",
+          "path": "src/lib/contracts/admin-users.ts"
+        }
+      ]
+    },
+    {
+      "path": "src/lib/contracts/admin-accounts.ts",
+      "blobSha": "6dcbf8378b57eff03d2e7e65af5edc28a39e3dd7",
+      "reviewed": true,
+      "functions": [],
+      "exportedSymbols": [
+        "ADMIN_PERMISSION_KEYS",
+        "AdminPermission",
+        "AdminAccountType",
+        "AdminInviteStatus",
+        "AdminAccountCreateInput",
+        "AdminAccountUpdateInput",
+        "AdminAccountItem",
+        "AdminAccountList",
+        "AdminAccountResponse",
+        "AdminAccessResponse"
+      ],
+      "httpMethods": [],
+      "reexports": [],
+      "dependencies": [
+        {
+          "specifier": "zod",
+          "path": null
+        },
+        {
+          "specifier": "@/lib/contracts/admin-data-modules",
+          "path": "src/lib/contracts/admin-data-modules.ts"
+        }
+      ]
+    },
+    {
+      "path": "src/lib/contracts/admin-carrier-documents.ts",
+      "blobSha": "c50dea14414d3f4a7463f7488ca250acafc0fbfd",
+      "reviewed": true,
+      "functions": [],
+      "exportedSymbols": [
+        "AdminCarrierDocumentItem",
+        "AdminCarrierDocumentList"
+      ],
+      "httpMethods": [],
+      "reexports": [],
+      "dependencies": [
+        {
+          "specifier": "zod",
+          "path": null
+        },
+        {
+          "specifier": "@/lib/contracts/carrier-documents",
+          "path": "src/lib/contracts/carrier-documents.ts"
+        }
+      ]
+    },
+    {
+      "path": "src/lib/contracts/admin-carrier-leads.ts",
+      "blobSha": "fbeff6c146bfcfb21eb1b0810f10975aa182c9f3",
+      "reviewed": true,
+      "functions": [
+        "matchesAdminLeadSearch",
+        "matchesAdminLeadFilters",
+        "filterAdminCarrierLeads"
+      ],
+      "exportedSymbols": [
+        "AdminLeadStatus",
+        "AdminLeadSource",
+        "AdminLeadSort",
+        "AdminLeadDirection",
+        "AdminCarrierLeadItem",
+        "AdminCarrierLeadList",
+        "ADMIN_CARRIER_LEADS_PAGE_SIZE",
+        "AdminCarrierLeadQuery",
+        "AdminCarrierLeadExportQuery",
+        "AdminCarrierLeadPatchInput",
+        "AdminCarrierLeadHistoryEntry",
+        "AdminCarrierLeadIdentity",
+        "AdminCarrierLeadDetail",
+        "AdminCarrierLeadPatchResponse"
+      ],
+      "httpMethods": [],
+      "reexports": [],
+      "dependencies": [
+        {
+          "specifier": "zod",
+          "path": null
+        }
+      ]
+    },
+    {
+      "path": "src/lib/contracts/admin-data-modules.ts",
+      "blobSha": "f67c596f1f292c807e8100e2c40cf697cc9fbcdc",
+      "reviewed": true,
+      "functions": [
+        "getAdminDataModule",
+        "getAdminDataModuleForPermission"
+      ],
+      "exportedSymbols": [
+        "ADMIN_DATA_MODULE_KEYS",
+        "AdminDataModuleKey",
+        "ADMIN_DATA_MODULE_CATALOG",
+        "AdminDataModuleEffect",
+        "AdminDataModuleRole",
+        "AdminDataModuleSaveItem",
+        "AdminDataModulesSave",
+        "AdminDataModuleItem",
+        "AdminDataModuleAccount",
+        "AdminDataModulesResponse"
+      ],
+      "httpMethods": [],
+      "reexports": [],
+      "dependencies": [
+        {
+          "specifier": "zod",
+          "path": null
+        },
+        {
+          "specifier": "@/lib/contracts/admin-accounts",
+          "path": "src/lib/contracts/admin-accounts.ts"
+        }
+      ]
+    },
+    {
+      "path": "src/lib/contracts/admin-metrics.ts",
+      "blobSha": "8804e9d75ec27deb0506d7d4a8357bfbc4e8ca95",
+      "reviewed": true,
+      "functions": [],
+      "exportedSymbols": [
+        "ADMIN_METRIC_IDS",
+        "AdminMetricId",
+        "AdminMetricCatalogItem",
+        "AdminMetricsConfiguration",
+        "AdminMetricsResponseSchema",
+        "AdminMetricsResponse",
+        "AdminMetricsSaveSchema",
+        "AdminMetricsSave"
+      ],
+      "httpMethods": [],
+      "reexports": [],
+      "dependencies": [
+        {
+          "specifier": "zod",
+          "path": null
+        }
+      ]
+    },
+    {
+      "path": "src/lib/contracts/admin-users.ts",
+      "blobSha": "c8db2e2f0e3b7ea9e16879f1f24bcff5a65a1007",
+      "reviewed": true,
+      "functions": [],
+      "exportedSymbols": [
+        "ADMIN_USER_PAGE_SIZE",
+        "AdminUsersQuery",
+        "AdminUserItem",
+        "AdminUserList",
+        "AdminUserActionInput",
+        "AdminUserResponse"
+      ],
+      "httpMethods": [],
+      "reexports": [],
+      "dependencies": [
+        {
+          "specifier": "zod",
+          "path": null
+        }
+      ]
+    },
+    {
+      "path": "src/lib/require-admin.ts",
+      "blobSha": "d802c7a14921c8d603c37abdda73deb0d8188b81",
+      "reviewed": true,
+      "functions": [
+        "requireAdmin"
+      ],
+      "exportedSymbols": [],
+      "httpMethods": [],
+      "reexports": [],
+      "dependencies": [
+        {
+          "specifier": "server-only",
+          "path": null
+        },
+        {
+          "specifier": "next/headers",
+          "path": null
+        },
+        {
+          "specifier": "next/navigation",
+          "path": null
+        },
+        {
+          "specifier": "@/lib/auth",
+          "path": "src/lib/auth.ts"
+        }
+      ]
+    },
+    {
+      "path": "src/lib/business/load-revenue.ts",
+      "blobSha": "5cb79261bff96308c37e1e348e041efcf67b23c0",
+      "reviewed": true,
+      "functions": [
+        "assertPositiveCents",
+        "calculateDispatchFeeCents",
+        "isActiveLoadStatus",
+        "canTransitionLoad",
+        "aggregateLoadRevenue"
+      ],
+      "exportedSymbols": [
+        "DISPATCH_FEE_PERCENT",
+        "MAX_GROSS_AMOUNT_CENTS",
+        "LoadRevenueRow",
+        "LoadAggregate"
+      ],
+      "httpMethods": [],
+      "reexports": [],
+      "dependencies": [
+        {
+          "specifier": "@/lib/contracts/loads",
+          "path": "src/lib/contracts/loads.ts"
+        }
+      ]
+    },
+    {
+      "path": "src/lib/contracts/loads.ts",
+      "blobSha": "6f7757d5c17ddeff954ae9ea5576adc9f81cf7d2",
+      "reviewed": true,
+      "functions": [
+        "validatePodFile"
+      ],
+      "exportedSymbols": [
+        "LoadStatusEnum",
+        "LoadStatus",
+        "ADMIN_LOADS_PAGE_SIZE",
+        "AdminLoadsExportQuery",
+        "AdminLoadsQuery",
+        "LoadCreate",
+        "LoadUpdate",
+        "LoadStatusPatch",
+        "LoadCarrierOption",
+        "POD_MIME_TYPES",
+        "LoadPodDocument",
+        "LoadPodUpload",
+        "LoadItem",
+        "LoadHistoryItem",
+        "LoadMetrics",
+        "AdminLoadsResponse",
+        "AdminLoadResponse",
+        "AdminLoadCreateResponse",
+        "CarrierLoadHistory",
+        "CarrierLoadDetail"
+      ],
+      "httpMethods": [],
+      "reexports": [],
+      "dependencies": [
+        {
+          "specifier": "zod",
+          "path": null
+        }
+      ]
+    },
+    {
+      "path": "src/lib/contracts/invoice-payments.ts",
+      "blobSha": "f2f61fe9407958f679088f1660cfa07dc0b7b340",
+      "reviewed": true,
+      "functions": [],
+      "exportedSymbols": [
+        "InvoicePaymentStatus",
+        "AdminInvoiceStatusFilter",
+        "AdminInvoiceListQuery",
+        "InvoicePaymentCheckoutInput",
+        "InvoicePaymentCheckoutResponse",
+        "InvoicePaymentVerifyQuery",
+        "InvoicePaymentVerifyResponse",
+        "InvoicePaymentFailureInput",
+        "InvoicePaymentFailureResponse",
+        "AdminInvoiceCreateInput",
+        "AdminInvoiceUpdateInput",
+        "SavedInvoiceCarrierInput",
+        "InvoicePaymentAttemptItem",
+        "AdminInvoiceItem",
+        "AdminCarrierOption",
+        "AdminInvoiceList",
+        "AdminInvoiceResponse",
+        "SavedInvoiceCarrierResponse",
+        "CarrierInvoicePaymentItem",
+        "CarrierInvoicePaymentList"
+      ],
+      "httpMethods": [],
+      "reexports": [],
+      "dependencies": [
+        {
+          "specifier": "zod",
+          "path": null
+        }
+      ]
+    },
+    {
+      "path": "src/lib/contracts/carrier-verification.ts",
+      "blobSha": "71fcc65280e616ef63d02bac8ef0aa315d79f4eb",
+      "reviewed": true,
+      "functions": [],
+      "exportedSymbols": [
+        "VerificationStatusEnum",
+        "CarrierVerificationCreate",
+        "CarrierVerificationBulkCreate",
+        "CarrierVerificationItem",
+        "CarrierVerificationList",
+        "CarrierVerificationVerifyRequest",
+        "CarrierVerificationPatch",
+        "CarrierVerificationBulkDelete",
+        "CarrierVerificationBulkDeleteResponse",
+        "VerificationStatus"
+      ],
+      "httpMethods": [],
+      "reexports": [],
+      "dependencies": [
+        {
+          "specifier": "zod",
+          "path": null
+        }
+      ]
+    },
+    {
+      "path": "src/components/custom/service-intake/request-list.tsx",
+      "blobSha": "fac0f783e3efa39e07df7284b2ae9188efb185c2",
+      "reviewed": true,
+      "functions": [
+        "RequestList",
+        "InquirySummary",
+        "SummaryGroup"
+      ],
+      "exportedSymbols": [],
+      "httpMethods": [],
+      "reexports": [],
+      "dependencies": [
+        {
+          "specifier": "next/link",
+          "path": null
+        },
+        {
+          "specifier": "react",
+          "path": null
+        },
+        {
+          "specifier": "zod",
+          "path": null
+        },
+        {
+          "specifier": "@/components/ui/button",
+          "path": "src/components/ui/button.tsx"
+        },
+        {
+          "specifier": "@/components/ui/input",
+          "path": "src/components/ui/input.tsx"
+        },
+        {
+          "specifier": "@/components/ui/label",
+          "path": "src/components/ui/label.tsx"
+        },
+        {
+          "specifier": "@/lib/api-client",
+          "path": "src/lib/api-client.ts"
+        },
+        {
+          "specifier": "@/lib/auth-client",
+          "path": "src/lib/auth-client.ts"
+        },
+        {
+          "specifier": "@/lib/contracts/service-intake-admin",
+          "path": "src/lib/contracts/service-intake-admin.ts"
+        },
+        {
+          "specifier": "@/lib/contracts/service-intake-summary",
+          "path": "src/lib/contracts/service-intake-summary.ts"
+        },
+        {
+          "specifier": "@/lib/service-intake-config/forms",
+          "path": "src/lib/service-intake-config/forms.ts"
+        },
+        {
+          "specifier": "@/modules/service-intake/contracts",
+          "path": "src/modules/service-intake/contracts.ts"
+        }
+      ]
+    },
+    {
+      "path": "src/components/custom/service-intake/request-detail.tsx",
+      "blobSha": "021132bc865970c1420ad0f58c946464fa3f250f",
+      "reviewed": true,
+      "functions": [
+        "formatAnswer",
+        "RequestDetail",
+        "save",
+        "retry",
+        "sendReply"
+      ],
+      "exportedSymbols": [],
+      "httpMethods": [],
+      "reexports": [],
+      "dependencies": [
+        {
+          "specifier": "@hookform/resolvers/zod",
+          "path": null
+        },
+        {
+          "specifier": "next/link",
+          "path": null
+        },
+        {
+          "specifier": "react",
+          "path": null
+        },
+        {
+          "specifier": "react-hook-form",
+          "path": null
+        },
+        {
+          "specifier": "@/components/ui/button",
+          "path": "src/components/ui/button.tsx"
+        },
+        {
+          "specifier": "@/components/ui/input",
+          "path": "src/components/ui/input.tsx"
+        },
+        {
+          "specifier": "@/components/ui/label",
+          "path": "src/components/ui/label.tsx"
+        },
+        {
+          "specifier": "@/components/ui/textarea",
+          "path": "src/components/ui/textarea.tsx"
+        },
+        {
+          "specifier": "@/lib/api-client",
+          "path": "src/lib/api-client.ts"
+        },
+        {
+          "specifier": "@/lib/auth-client",
+          "path": "src/lib/auth-client.ts"
+        },
+        {
+          "specifier": "@/lib/contracts/service-intake-reply",
+          "path": "src/lib/contracts/service-intake-reply.ts"
+        },
+        {
+          "specifier": "@/lib/forms",
+          "path": "src/lib/forms.ts"
+        },
+        {
+          "specifier": "@/lib/service-intake-config/attribution",
+          "path": "src/lib/service-intake-config/attribution.ts"
+        },
+        {
+          "specifier": "@/modules/service-intake/contracts",
+          "path": "src/modules/service-intake/contracts.ts"
+        }
+      ]
+    },
+    {
+      "path": "src/modules/service-intake/handlers.ts",
+      "blobSha": "4f5b3ebbeb8e5d1d329304ccb72c0ed207f37a86",
+      "reviewed": true,
+      "functions": [
+        "canonical",
+        "submissionDigest",
+        "sameOrigin",
+        "readBody",
+        "json",
+        "failure",
+        "createHandlers",
+        "admin",
+        "deliver"
+      ],
+      "exportedSymbols": [
+        "IntakeAdmin",
+        "IntakeAdapters"
+      ],
+      "httpMethods": [],
+      "reexports": [],
+      "dependencies": [
+        {
+          "specifier": "node:crypto",
+          "path": null
+        },
+        {
+          "specifier": "zod",
+          "path": null
+        },
+        {
+          "specifier": "./contracts",
+          "path": "src/modules/service-intake/contracts.ts"
+        },
+        {
+          "specifier": "./store",
+          "path": "src/modules/service-intake/store.ts"
+        }
+      ]
+    },
+    {
+      "path": "src/modules/service-intake/store.ts",
+      "blobSha": "5efcca07ae4c443ad0645d4d664bb2f632874b92",
+      "reviewed": true,
+      "functions": [
+        "summary",
+        "detail",
+        "consumeRate"
+      ],
+      "exportedSymbols": [
+        "StoreError",
+        "IntakeStore"
+      ],
+      "httpMethods": [],
+      "reexports": [],
+      "dependencies": [
+        {
+          "specifier": "node:crypto",
+          "path": null
+        },
+        {
+          "specifier": "zod",
+          "path": null
+        },
+        {
+          "specifier": "./contracts",
+          "path": "src/modules/service-intake/contracts.ts"
+        },
+        {
+          "specifier": "./database",
+          "path": "src/modules/service-intake/database.ts"
+        }
+      ]
+    },
+    {
+      "path": "src/lib/contracts/service-intake-summary.ts",
+      "blobSha": "91d0d48b6d72b8ee26cf9deca69c5be87bfe7685",
+      "reviewed": true,
+      "functions": [],
+      "exportedSymbols": [
+        "serviceIntakeSummaryGroupSchema",
+        "serviceIntakeSummarySchema",
+        "ServiceIntakeSummary"
+      ],
+      "httpMethods": [],
+      "reexports": [],
+      "dependencies": [
+        {
+          "specifier": "zod",
+          "path": null
+        }
+      ]
+    },
+    {
+      "path": "src/lib/contracts/service-intake-admin.ts",
+      "blobSha": "b28ea3fb2000f915300e348eddfc47bbb6c5c5a3",
+      "reviewed": true,
+      "functions": [],
+      "exportedSymbols": [
+        "adminListQuerySchema",
+        "AdminListQuery"
+      ],
+      "httpMethods": [],
+      "reexports": [],
+      "dependencies": [
+        {
+          "specifier": "zod",
+          "path": null
+        },
+        {
+          "specifier": "@/modules/service-intake/contracts",
+          "path": "src/modules/service-intake/contracts.ts"
+        }
+      ]
+    },
+    {
+      "path": "src/lib/contracts/service-intake-reply.ts",
+      "blobSha": "265af5ea12caf993d5e584b511cce2b2234bf3bc",
+      "reviewed": true,
+      "functions": [],
+      "exportedSymbols": [
+        "replyRequestSchema",
+        "ReplyRequest",
+        "replyResponseSchema"
+      ],
+      "httpMethods": [],
+      "reexports": [],
+      "dependencies": [
+        {
+          "specifier": "zod",
+          "path": null
+        }
+      ]
+    },
+    {
+      "path": "src/modules/service-intake/contracts.ts",
+      "blobSha": "d51da445a13cbdd11f7be663bef93c185269b85d",
+      "reviewed": true,
+      "functions": [
+        "answersSchema",
+        "validateAnswers"
+      ],
+      "exportedSymbols": [
+        "formSchema",
+        "FormDefinition",
+        "IntakeField",
+        "answerSchema",
+        "AnswerValue",
+        "Answers",
+        "submissionSchema",
+        "Submission",
+        "statusSchema",
+        "IntakeStatus",
+        "statusLabels",
+        "transitions",
+        "notificationSchema",
+        "requestSummarySchema",
+        "requestDetailSchema",
+        "RequestDetail",
+        "listResponseSchema",
+        "detailResponseSchema",
+        "submissionResponseSchema",
+        "mutationSchema",
+        "Mutation",
+        "listQuerySchema",
+        "ListQuery"
+      ],
+      "httpMethods": [],
+      "reexports": [],
+      "dependencies": [
+        {
+          "specifier": "zod",
+          "path": null
+        }
+      ]
+    },
+    {
+      "path": "src/lib/csv-export/sources.server.ts",
+      "blobSha": "aa41431748969fcbbf5edd65c9610d0b2519678d",
+      "reviewed": true,
+      "functions": [
+        "authorizeCsvExport"
+      ],
+      "exportedSymbols": [
+        "csvExportSources"
+      ],
+      "httpMethods": [],
+      "reexports": [],
+      "dependencies": [
+        {
+          "specifier": "server-only",
+          "path": null
+        },
+        {
+          "specifier": "@prisma/client",
+          "path": null
+        },
+        {
+          "specifier": "@/lib/auth",
+          "path": "src/lib/auth.ts"
+        },
+        {
+          "specifier": "@/lib/business/admin-accounts",
+          "path": "src/lib/business/admin-accounts.ts"
+        },
+        {
+          "specifier": "@/lib/business/admin-lead-aggregation",
+          "path": "src/lib/business/admin-lead-aggregation.ts"
+        },
+        {
+          "specifier": "@/lib/business/admin-loads-query",
+          "path": "src/lib/business/admin-loads-query.ts"
+        },
+        {
+          "specifier": "@/lib/business/load-revenue",
+          "path": "src/lib/business/load-revenue.ts"
+        },
+        {
+          "specifier": "@/lib/contracts/admin-carrier-leads",
+          "path": "src/lib/contracts/admin-carrier-leads.ts"
+        },
+        {
+          "specifier": "@/lib/contracts/loads",
+          "path": "src/lib/contracts/loads.ts"
+        },
+        {
+          "specifier": "@/lib/db",
+          "path": "src/lib/db.ts"
+        },
+        {
+          "specifier": "@/modules/csv-export/contracts",
+          "path": "src/modules/csv-export/contracts.ts"
+        },
+        {
+          "specifier": "@/modules/csv-export/server",
+          "path": "src/modules/csv-export/server.ts"
+        }
+      ]
+    },
+    {
+      "path": "src/components/custom/dashboard/dashboard-shell.tsx",
+      "blobSha": "c3553fb8e7541fe4e6d25238849d02c57e8f1841",
+      "reviewed": true,
+      "functions": [
+        "canAccessAdminPath",
+        "DashboardShell",
+        "handleSignOut"
+      ],
+      "exportedSymbols": [
+        "DashboardShellProps"
+      ],
+      "httpMethods": [],
+      "reexports": [],
+      "dependencies": [
+        {
+          "specifier": "lucide-react",
+          "path": null
+        },
+        {
+          "specifier": "next/link",
+          "path": null
+        },
+        {
+          "specifier": "next/navigation",
+          "path": null
+        },
+        {
+          "specifier": "react",
+          "path": null
+        },
+        {
+          "specifier": "react",
+          "path": null
+        },
+        {
+          "specifier": "@/components/ui/button",
+          "path": "src/components/ui/button.tsx"
+        },
+        {
+          "specifier": "@/components/ui/separator",
+          "path": "src/components/ui/separator.tsx"
+        },
+        {
+          "specifier": "@/lib/api-client",
+          "path": "src/lib/api-client.ts"
+        },
+        {
+          "specifier": "@/lib/auth-client",
+          "path": "src/lib/auth-client.ts"
+        },
+        {
+          "specifier": "@/lib/contracts/admin-accounts",
+          "path": "src/lib/contracts/admin-accounts.ts"
+        },
+        {
+          "specifier": "@/lib/contracts/admin-data-modules",
+          "path": "src/lib/contracts/admin-data-modules.ts"
+        },
+        {
+          "specifier": "./dashboard-nav",
+          "path": "src/components/custom/dashboard/dashboard-nav.tsx"
+        }
+      ]
+    },
+    {
+      "path": "src/app/(dashboard)/dashboard/page.tsx",
+      "blobSha": "1b9dad6a5225199ffe8116be26734ab3314cb877",
+      "reviewed": true,
+      "functions": [
+        "hasRole",
+        "DashboardPage",
+        "formatMetricValue"
+      ],
+      "exportedSymbols": [],
+      "httpMethods": [],
+      "reexports": [],
+      "dependencies": [
+        {
+          "specifier": "lucide-react",
+          "path": null
+        },
+        {
+          "specifier": "next/link",
+          "path": null
+        },
+        {
+          "specifier": "react",
+          "path": null
+        },
+        {
+          "specifier": "@/components/custom/dashboard/admin-metrics-workflow",
+          "path": "src/components/custom/dashboard/admin-metrics-workflow.tsx"
+        },
+        {
+          "specifier": "@/components/custom/dashboard/dashboard-card",
+          "path": "src/components/custom/dashboard/dashboard-card.tsx"
+        },
+        {
+          "specifier": "@/components/ui/badge",
+          "path": "src/components/ui/badge.tsx"
+        },
+        {
+          "specifier": "@/components/ui/button",
+          "path": "src/components/ui/button.tsx"
+        },
+        {
+          "specifier": "@/components/ui/separator",
+          "path": "src/components/ui/separator.tsx"
+        },
+        {
+          "specifier": "@/lib/api-client",
+          "path": "src/lib/api-client.ts"
+        },
+        {
+          "specifier": "@/lib/auth-client",
+          "path": "src/lib/auth-client.ts"
+        },
+        {
+          "specifier": "@/lib/contracts/admin-accounts",
+          "path": "src/lib/contracts/admin-accounts.ts"
+        },
+        {
+          "specifier": "@/lib/contracts/admin-metrics",
+          "path": "src/lib/contracts/admin-metrics.ts"
+        }
+      ]
+    },
+    {
+      "path": "src/lib/service-intake-config/server.ts",
+      "blobSha": "af0b8a3f2a8fc280d235b50e76566632ff545be2",
+      "reviewed": true,
+      "functions": [
+        "exactTrustedOrigins",
+        "iso",
+        "summary",
+        "json",
+        "summaryGroups",
+        "summaryAdminRequests",
+        "stateFilterValues",
+        "listAdminRequests"
+      ],
+      "exportedSymbols": [
+        "intakeAdapters",
+        "intakeHandlers"
+      ],
+      "httpMethods": [],
+      "reexports": [],
+      "dependencies": [
+        {
+          "specifier": "server-only",
+          "path": null
+        },
+        {
+          "specifier": "next/server",
+          "path": null
+        },
+        {
+          "specifier": "zod",
+          "path": null
+        },
+        {
+          "specifier": "@/lib/auth",
+          "path": "src/lib/auth.ts"
+        },
+        {
+          "specifier": "@/lib/contracts/service-intake-admin",
+          "path": "src/lib/contracts/service-intake-admin.ts"
+        },
+        {
+          "specifier": "@/lib/contracts/service-intake-summary",
+          "path": "src/lib/contracts/service-intake-summary.ts"
+        },
+        {
+          "specifier": "@/lib/db",
+          "path": "src/lib/db.ts"
+        },
+        {
+          "specifier": "@/lib/email/send",
+          "path": "src/lib/email/send.ts"
+        },
+        {
+          "specifier": "@/lib/env",
+          "path": "src/lib/env.ts"
+        },
+        {
+          "specifier": "@/modules/service-intake/contracts",
+          "path": "src/modules/service-intake/contracts.ts"
+        },
+        {
+          "specifier": "@/modules/service-intake/database",
+          "path": "src/modules/service-intake/database.ts"
+        },
+        {
+          "specifier": "@/modules/service-intake/handlers",
+          "path": "src/modules/service-intake/handlers.ts"
+        },
+        {
+          "specifier": "@/modules/service-intake/store",
+          "path": "src/modules/service-intake/store.ts"
+        },
+        {
+          "specifier": "./attribution",
+          "path": "src/lib/service-intake-config/attribution.ts"
+        },
+        {
+          "specifier": "./forms",
+          "path": "src/lib/service-intake-config/forms.ts"
+        }
+      ]
+    },
+    {
+      "path": "src/lib/business/apply-carrier-verification.ts",
+      "blobSha": "04a607bd5d19e05cb61ed8d9c9b67e03f37e4afb",
+      "reviewed": true,
+      "functions": [
+        "applyAppsScriptResult",
+        "safeEquals"
+      ],
+      "exportedSymbols": [
+        "ApplyCarrierVerification",
+        "ApplyResult"
+      ],
+      "httpMethods": [],
+      "reexports": [],
+      "dependencies": [
+        {
+          "specifier": "server-only",
+          "path": null
+        },
+        {
+          "specifier": "@/lib/business/google-apps-script",
+          "path": "src/lib/business/google-apps-script.ts"
+        }
+      ]
+    },
+    {
+      "path": "src/components/custom/dashboard/dashboard-nav.tsx",
+      "blobSha": "9dc64917e4029be780a8cd7e833c295a14b79cc2",
+      "reviewed": true,
+      "functions": [
+        "DashboardNav"
+      ],
+      "exportedSymbols": [],
+      "httpMethods": [],
+      "reexports": [],
+      "dependencies": [
+        {
+          "specifier": "lucide-react",
+          "path": null
+        },
+        {
+          "specifier": "next/link",
+          "path": null
+        },
+        {
+          "specifier": "next/navigation",
+          "path": null
+        },
+        {
+          "specifier": "react",
+          "path": null
+        },
+        {
+          "specifier": "@/lib/contracts/admin-accounts",
+          "path": "src/lib/contracts/admin-accounts.ts"
+        },
+        {
+          "specifier": "@/lib/contracts/admin-data-modules",
+          "path": "src/lib/contracts/admin-data-modules.ts"
+        },
+        {
+          "specifier": "@/lib/utils",
+          "path": "src/lib/utils.ts"
+        }
+      ]
+    },
+    {
+      "path": "src/lib/business/invoice-payments.ts",
+      "blobSha": "6d36a050e82a4e734195ee62a703ba5bae124830",
+      "reviewed": true,
+      "functions": [
+        "normalizeInvoiceNumber",
+        "parseUsdToCents",
+        "formatUsdFromCents",
+        "matchesInvoiceAmount",
+        "grossAmountMatchesCents",
+        "createInvoicePaymentAttempt",
+        "attachCheckoutSession",
+        "markInvoiceAttemptFailed",
+        "verifyInvoicePayment",
+        "reconcileInvoicePaymentEvents",
+        "applyPaymentEvent",
+        "verifyStoredPaymentAttempt",
+        "listAdminInvoices",
+        "getAdminInvoice",
+        "serializeAdminInvoice"
+      ],
+      "exportedSymbols": [],
+      "httpMethods": [],
+      "reexports": [],
+      "dependencies": [
+        {
+          "specifier": "server-only",
+          "path": null
+        },
+        {
+          "specifier": "@prisma/client",
+          "path": null
+        },
+        {
+          "specifier": "@/lib/business/invoice-payment-confirmations",
+          "path": "src/lib/business/invoice-payment-confirmations.ts"
+        },
+        {
+          "specifier": "@/lib/contracts/invoice-payments",
+          "path": "src/lib/contracts/invoice-payments.ts"
+        },
+        {
+          "specifier": "@/lib/db",
+          "path": "src/lib/db.ts"
+        },
+        {
+          "specifier": "@/lib/stripe-billing/client",
+          "path": "src/lib/stripe-billing/client.ts"
+        },
+        {
+          "specifier": "@/lib/stripe-billing/fulfillment",
+          "path": "src/lib/stripe-billing/fulfillment.ts"
+        },
+        {
+          "specifier": "@/lib/stripe-billing/schema",
+          "path": "src/lib/stripe-billing/schema.ts"
+        }
+      ]
+    },
+    {
+      "path": "src/lib/contracts/shortlisted-leads.ts",
+      "blobSha": "91e30329e3bc849d95d11496a901327db5fd7ff6",
+      "reviewed": true,
+      "functions": [],
+      "exportedSymbols": [
+        "ShortlistedLeadItem",
+        "ShortlistedLeadList"
+      ],
+      "httpMethods": [],
+      "reexports": [],
+      "dependencies": [
+        {
+          "specifier": "zod",
+          "path": null
+        }
+      ]
+    },
+    {
+      "path": "src/lib/contracts/carrier-documents.ts",
+      "blobSha": "b0b60e9129857cbbc096a20ac2ca427d1e1d462c",
+      "reviewed": true,
+      "functions": [],
+      "exportedSymbols": [
+        "DocumentTypeEnum",
+        "DocumentType",
+        "DOCUMENT_TYPE_LABELS",
+        "MAX_UPLOAD_BYTES",
+        "ALLOWED_MIME",
+        "CarrierDocumentItem",
+        "CarrierDocumentList",
+        "CarrierDocumentItemResponse"
+      ],
+      "httpMethods": [],
+      "reexports": [],
+      "dependencies": [
+        {
+          "specifier": "zod",
+          "path": null
+        }
+      ]
+    },
+    {
+      "path": "src/modules/csv-export/contracts.ts",
+      "blobSha": "2c18883cbcaa0ddd6159e569c639711c70767a3f",
+      "reviewed": true,
+      "functions": [],
+      "exportedSymbols": [
+        "CSV_EXPORT_LIMITS",
+        "CSV_EXPORT_FORMAT",
+        "RESERVED_COLUMNS",
+        "CsvDelimiter",
+        "CsvValueKind",
+        "CsvColumnDescription",
+        "CsvExportInput",
+        "CsvSourceDescription",
+        "CSV_EXPORT_ERRORS",
+        "CsvExportErrorCode",
+        "CsvExportError",
+        "exportResponseSchema",
+        "exportErrorSchema"
+      ],
+      "httpMethods": [],
+      "reexports": [],
+      "dependencies": [
+        {
+          "specifier": "zod",
+          "path": null
+        }
+      ]
+    },
+    {
+      "path": "src/modules/service-intake/detail-route.ts",
+      "blobSha": "6d4599471f61a0ea28c4ac1022f9835179176327",
+      "reviewed": true,
+      "functions": [
+        "GET",
+        "PATCH"
+      ],
+      "exportedSymbols": [],
+      "httpMethods": [
+        "GET",
+        "PATCH"
+      ],
+      "reexports": [],
+      "dependencies": [
+        {
+          "specifier": "@/lib/service-intake-config/server",
+          "path": "src/lib/service-intake-config/server.ts"
+        }
+      ]
+    },
+    {
+      "path": "src/modules/service-intake/retry-route.ts",
+      "blobSha": "f1716674e9bb976bb909d78d1d3ee965adae599d",
+      "reviewed": true,
+      "functions": [
+        "POST"
+      ],
+      "exportedSymbols": [],
+      "httpMethods": [
+        "POST"
+      ],
+      "reexports": [],
+      "dependencies": [
+        {
+          "specifier": "@/lib/service-intake-config/server",
+          "path": "src/lib/service-intake-config/server.ts"
+        }
+      ]
+    },
+    {
+      "path": "src/modules/service-intake/admin-route.ts",
+      "blobSha": "ed47699d41f007fb9b0298f2ed4e404111a96853",
+      "reviewed": true,
+      "functions": [
+        "GET"
+      ],
+      "exportedSymbols": [],
+      "httpMethods": [
+        "GET"
+      ],
+      "reexports": [],
+      "dependencies": [
+        {
+          "specifier": "@/lib/service-intake-config/server",
+          "path": "src/lib/service-intake-config/server.ts"
+        }
+      ]
+    }
+  ],
+  "schemas": [
+    {
+      "path": "prisma/migrations/20260602000000_init_waitlist/migration.sql",
+      "sha": "a5a32f24e9a1abd25127a25f99b6dfa025768427",
+      "type": "blob"
+    },
+    {
+      "path": "prisma/migrations/20260603000000_init_better_auth/migration.sql",
+      "sha": "6f826ba0163c325df47c700e40e4b47fa1c39765",
+      "type": "blob"
+    },
+    {
+      "path": "prisma/migrations/20260608000000_init_contact/migration.sql",
+      "sha": "f75ebd1a7f9abaa4e9d109e17736fa7f0033e886",
+      "type": "blob"
+    },
+    {
+      "path": "prisma/migrations/20260612000000_add_better_auth_admin/migration.sql",
+      "sha": "0c85cd6a995d1981faea5dbe2d770e612327d750",
+      "type": "blob"
+    },
+    {
+      "path": "prisma/migrations/20260911000000_init_service_intake/migration.sql",
+      "sha": "18a01f0f49c57df539d76d249d814391052ab434",
+      "type": "blob"
+    },
+    {
+      "path": "prisma/migrations/migration_lock.toml",
+      "sha": "99e4f2009079447bfe87fb47e52dcb038d1aec08",
+      "type": "blob"
+    },
+    {
+      "path": "prisma/schema/_base.prisma",
+      "sha": "f374f0976486963f1d4514059656c0fc1ea7a8af",
+      "type": "blob"
+    },
+    {
+      "path": "prisma/schema/admin-accounts.prisma",
+      "sha": "c37d449dddec8079fcbecd1feb2435ed3854bee8",
+      "type": "blob"
+    },
+    {
+      "path": "prisma/schema/admin-data-modules.prisma",
+      "sha": "d2f22f7a1ef2d4fe05eeae59fb3a581e254c5f50",
+      "type": "blob"
+    },
+    {
+      "path": "prisma/schema/admin-leads.prisma",
+      "sha": "0b4b12fc6f23f8ddf0ce72c110d566e69bdd6239",
+      "type": "blob"
+    },
+    {
+      "path": "prisma/schema/admin-metrics.prisma",
+      "sha": "d2f3fbbdc663a4b4d0e297c64d4e034ddf072ab3",
+      "type": "blob"
+    },
+    {
+      "path": "prisma/schema/auth.prisma",
+      "sha": "a88338d056f7eb8cbd2a755b6045e74b47e30b60",
+      "type": "blob"
+    },
+    {
+      "path": "prisma/schema/carrier-documents.prisma",
+      "sha": "677abb36cc92a03b4c5d0e152747b0b0337fa435",
+      "type": "blob"
+    },
+    {
+      "path": "prisma/schema/carrier-registration.prisma",
+      "sha": "7163ea685136d96d13cd4dabd88ff4a933d7bc13",
+      "type": "blob"
+    },
+    {
+      "path": "prisma/schema/carrier-verification.prisma",
+      "sha": "f656fafa6538dcb8f28ee11dd87af4dd933d8147",
+      "type": "blob"
+    },
+    {
+      "path": "prisma/schema/carrier.prisma",
+      "sha": "385f3b69728ef0b6007700c8e62b0ebcea0f780a",
+      "type": "blob"
+    },
+    {
+      "path": "prisma/schema/contact.prisma",
+      "sha": "daa626c87fe92bee68a4b3ed1d6995ad749638b8",
+      "type": "blob"
+    },
+    {
+      "path": "prisma/schema/invoice-payments.prisma",
+      "sha": "cadbb5ab4f3cec007181b6207f10b1b2273f9f72",
+      "type": "blob"
+    },
+    {
+      "path": "prisma/schema/leads.prisma",
+      "sha": "d4814c40db35608dea8da2cb66a4f62ba4f691d2",
+      "type": "blob"
+    },
+    {
+      "path": "prisma/schema/loads.prisma",
+      "sha": "2106edfe7ee656141492ef8ba91f1cec380aaedf",
+      "type": "blob"
+    },
+    {
+      "path": "prisma/schema/service-intake.prisma",
+      "sha": "387e8865b9e565ebc8fc4a3bf4ecc8b1b41da07a",
+      "type": "blob"
+    },
+    {
+      "path": "prisma/schema/waitlist.prisma",
+      "sha": "6981e0274d38bb90df8975296d202b9a95e9e232",
+      "type": "blob"
+    }
+  ],
+  "relatedTests": [
+    {
+      "path": "tests/e2e/admin-accounts.test.ts",
+      "sha": "d05ad6e1275af373a94045ebd1d96859650662fe"
+    },
+    {
+      "path": "tests/e2e/admin-carrier-leads-pagination.test.ts",
+      "sha": "7b9f06eb1987613af64ca542e556761932a32317"
+    },
+    {
+      "path": "tests/e2e/admin-data-modules.test.ts",
+      "sha": "1b78d67681a2b97fb6e5b495a53b2f6a13b35b6f"
+    },
+    {
+      "path": "tests/e2e/admin-invoice-carriers.test.ts",
+      "sha": "d118f9614e95ce795fa8d98113d86da9045cff43"
+    },
+    {
+      "path": "tests/e2e/admin-loads.test.ts",
+      "sha": "30f81291b09f3f1eb2aba95a4faabf8a207c5dc7"
+    },
+    {
+      "path": "tests/e2e/admin-metrics.test.ts",
+      "sha": "f3f55a867d1385153123744d8020e40268fe5781"
+    },
+    {
+      "path": "tests/e2e/admin-user-review.test.ts",
+      "sha": "79c97018e801b0247f681903137a4f4361a3b20e"
+    },
+    {
+      "path": "tests/unit/admin/admin-accounts.test.ts",
+      "sha": "6c856750c3d0cf695fc6466c9a870c887e8beb6b"
+    },
+    {
+      "path": "tests/unit/admin/admin-data-modules.test.ts",
+      "sha": "e9ec414d79516b8a4a2f67db80ec767e0a8d310d"
+    },
+    {
+      "path": "tests/unit/admin/admin-metrics.test.ts",
+      "sha": "51c69ac41b84ffd81d5a1f437f874ac37ee2b445"
+    },
+    {
+      "path": "tests/unit/admin/admin-route-permissions.test.ts",
+      "sha": "333369b5ac11fad84e0de1fb151b286135780f48"
+    },
+    {
+      "path": "tests/unit/admin/admin-users.test.ts",
+      "sha": "fcb013035f613e171ea6450897fbf07789ff3749"
+    },
+    {
+      "path": "tests/unit/admin/carrier-documents.test.ts",
+      "sha": "f0a61030628e773d15db37f6cdba71613940a5a7"
+    },
+    {
+      "path": "tests/unit/admin/carrier-leads-export.test.ts",
+      "sha": "c47e2a90c5c34a6e6884b697e0d7183da1eb3170"
+    },
+    {
+      "path": "tests/unit/admin/carrier-leads-pagination.test.ts",
+      "sha": "e2cdb7c699564840a930c79fb14d6de3c12aec68"
+    },
+    {
+      "path": "tests/unit/admin/carrier-verification-delete.test.ts",
+      "sha": "24ceebdcd05a809ad3a1fc6547e09d570a509eab"
+    },
+    {
+      "path": "tests/unit/admin/carrier-verification-verify.test.ts",
+      "sha": "4d0c652986ec026bd5308c61e773d714e91cff07"
+    },
+    {
+      "path": "tests/unit/admin/file-upload-routes.test.ts",
+      "sha": "7e3246106e9fff7a657f744c0d3d11e6f6005cb1"
+    },
+    {
+      "path": "tests/unit/admin/load-export.test.ts",
+      "sha": "dc08998d7143c77ad245b78d37f83ebdd9f6c02f"
+    },
+    {
+      "path": "tests/unit/admin/load-pod-upload.test.ts",
+      "sha": "11349badc924d3b3f9d0018d41b29de002724863"
+    },
+    {
+      "path": "tests/unit/admin/loads.test.ts",
+      "sha": "d54888dce33ce2a53fdc0a23accde1da7bbb962f"
+    },
+    {
+      "path": "tests/unit/carrier-invoice-payments-route.test.ts",
+      "sha": "05b7a12f8b2cafbaf1e167e5c8c2ced4e557b944"
+    },
+    {
+      "path": "tests/unit/invoice-payments.test.ts",
+      "sha": "eac48d618b897ce3997189285c1a474df3c4cdb0"
+    },
+    {
+      "path": "tests/unit/load-revenue.test.ts",
+      "sha": "28fdfb218d937ec9f87084b559a2eb1a03c7c3b1"
+    },
+    {
+      "path": "tests/unit/service-intake-attribution.test.ts",
+      "sha": "812beb5bda6257edf827c9aae3acc1fb5c2eef52"
+    },
+    {
+      "path": "tests/unit/service-intake-reply.test.ts",
+      "sha": "b1a28e6127b355b4ed564601f2c6228a0246ecff"
+    },
+    {
+      "path": "tests/unit/service-intake-summary.test.ts",
+      "sha": "ec8b722f6a0a7ce3aae8554c883e59a4b2632f92"
+    }
+  ],
+  "runtime": "Original Next.js / React / TypeScript / Prisma / PostgreSQL / Better Auth; new site currently Python / SQLite / static HTML. Port business behavior and data contracts; UI components cannot be mounted directly without React/build setup."
+}
