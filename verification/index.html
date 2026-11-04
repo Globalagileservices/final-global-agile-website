@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Carrier Verification | Global Agile Services</title>
+<link rel="stylesheet" href="/assets/verification.css">
+<script src="/assets/verification.js" defer></script>
+</head>
+<body>
+<header><a class="brand" href="/" aria-label="Global Agile Services home">GaS</a><a class="back" href="/">Back to home <span aria-hidden="true">↗</span></a></header>
+<main>
+<section class="intro" aria-labelledby="page-title">
+<p class="eyebrow">GLOBAL AGILE SERVICES / CARRIER ONBOARDING</p>
+<h1 id="page-title">YOUR NEXT<br>LOAD STARTS<br><em>HERE.</em></h1>
+<p class="intro-copy">Find your carrier record. Confirm the details. Create your account.</p>
+<ol class="steps" aria-label="Registration progress"><li id="step-one" aria-current="step"><span>01</span> Find your carrier</li><li id="step-two"><span>02</span> Create an account</li></ol>
+</section>
+<section class="workspace" aria-labelledby="form-title">
+<div id="lookup-panel">
+<p class="eyebrow">01 / CARRIER LOOKUP</p><h2 id="form-title">START<br><em>VERIFICATION.</em></h2>
+<p class="supporting">Enter your company name and USDOT number. We use the DOT number to find your carrier record.</p>
+<form id="lookup-form">
+<label for="company">Company name</label><input id="company" name="companyName" autocomplete="organization" maxlength="200" required placeholder="Your company's legal name">
+<label for="dot">USDOT number</label><input id="dot" name="dotNumber" inputmode="numeric" pattern="[0-9]{5,8}" minlength="5" maxlength="8" required aria-describedby="dot-hint" placeholder="Enter 5 to 8 digits"><p class="hint" id="dot-hint">Use the DOT number listed on your operating authority.</p>
+<button id="verify-button" type="submit">START VERIFICATION <span aria-hidden="true">↗</span></button>
+</form>
+</div>
+<div id="result-panel" hidden>
+<p class="eyebrow">01 / RECORD FOUND</p><h2 id="result-title" tabindex="-1">YOUR CARRIER.<br><em>YOUR ACCOUNT.</em></h2>
+<p class="supporting">Check the carrier details below before continuing.</p>
+<dl class="carrier-record"><div><dt>DOT NUMBER</dt><dd id="result-dot"></dd></div><div><dt>MC NUMBER</dt><dd id="result-mc"></dd></div><div class="wide"><dt>ADDRESS</dt><dd id="result-address"></dd></div></dl>
+<button class="text-button" type="button" id="change-dot">Use a different DOT number</button>
+<div class="account-section"><p class="eyebrow">02 / CREATE AN ACCOUNT</p>
+<form id="account-form">
+<label for="account-company">Business name</label><input id="account-company" readonly autocomplete="off">
+<label for="account-dot">USDOT number</label><input id="account-dot" readonly autocomplete="off">
+<label for="email">Email address</label><input id="email" type="email" name="email" required autocomplete="email" maxlength="254" placeholder="you@company.com">
+<button id="account-button" type="submit">CREATE ACCOUNT <span aria-hidden="true">↗</span></button>
+</form></div>
+</div>
+<div id="success-panel" hidden>
+<p class="eyebrow">ACCOUNT CREATED</p><h2 id="success-title" tabindex="-1">YOU'RE<br><em>ON BOARD.</em></h2>
+<p class="supporting" id="success-copy"></p>
+<p class="hint">Your account has been saved. Your email address has not yet been verified.</p>
+<a class="primary-link" href="/">BACK TO HOME <span aria-hidden="true">↗</span></a>
+</div>
+<p id="form-status" role="status" aria-live="polite"></p><p id="form-error" role="alert" hidden></p>
+<noscript><p>Please enable JavaScript to look up your carrier record.</p></noscript>
+</section>
+</main>
+<footer><span>GLOBAL AGILE SERVICES</span><span>DISPATCH &amp; ADMINISTRATIVE SUPPORT</span></footer>
+</body></html>
