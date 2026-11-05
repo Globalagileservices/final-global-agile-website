@@ -9,6 +9,22 @@ from server import ROOT, handler_for
 
 
 class HeroMediaTests(unittest.TestCase):
+    def test_corrected_truck_image_is_served_to_the_hero(self):
+        path = '/assets/hero-truck-clean.png'
+        headers, body = self.request(path)
+        self.assertEqual(headers['status'], 200)
+        self.assertEqual(headers['Content-Type'], 'image/png')
+        self.assertEqual(headers['X-Content-Type-Options'], 'nosniff')
+        self.assertEqual(int(headers['Content-Length']), len(body))
+        self.assertEqual(body, (ROOT / path.lstrip('/')).read_bytes())
+        self.assertTrue(body.startswith(b'\x89PNG\r\n\x1a\n'))
+        html = self.request('/')[1].decode()
+        self.assertIn('href="' + path + '"', html)
+        # Adding one image must not make other project files downloadable.
+        for blocked in ['/server.py', '/assets/../../server.py',
+                        '/assets/missing.png', '/.gas-data/gas.sqlite3']:
+            self.assertEqual(self.request(blocked)[0]['status'], 404)
+
     def request(self, path, byte_range=None):
         handler = handler_for(None).__new__(handler_for(None))
         handler.path = path
@@ -54,3 +70,4 @@ class HeroMediaTests(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+

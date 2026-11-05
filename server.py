@@ -371,6 +371,7 @@ def handler_for(app):
                      '/request-service/': 'request-service/index.html',
                      '/assets/public-forms.js': 'assets/public-forms.js',
                      '/assets/sign-in.js': 'assets/sign-in.js',
+                     '/assets/hero-truck-clean.png': 'assets/hero-truck-clean.png',
                      '/assets/hero-truck-blue-orange.mp4': 'assets/hero-truck-blue-orange.mp4',
                      '/assets/hero-truck-blue-orange-poster.jpg': 'assets/hero-truck-blue-orange-poster.jpg'}
             if path in ('/sign-in', '/login', '/login/'):
@@ -410,7 +411,8 @@ def handler_for(app):
                 body = body[start:end + 1]
             self.send_response(206 if partial else 200)
             types = {'.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8',
-                     '.js': 'text/javascript; charset=utf-8', '.mp4': 'video/mp4', '.jpg': 'image/jpeg'}
+                     '.js': 'text/javascript; charset=utf-8', '.mp4': 'video/mp4', '.jpg': 'image/jpeg',
+                     '.png': 'image/png'}
             self.send_header('Content-Type', types[suffix])
             if suffix == '.mp4':
                 self.send_header('Accept-Ranges', 'bytes')
@@ -534,4 +536,5 @@ if __name__ == '__main__':
         pass
     finally:
         server.server_close()
+
 
