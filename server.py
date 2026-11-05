@@ -372,6 +372,8 @@ def handler_for(app):
                      '/assets/public-forms.js': 'assets/public-forms.js',
                      '/assets/sign-in.js': 'assets/sign-in.js',
                      '/assets/hero-truck-clean.png': 'assets/hero-truck-clean.png',
+                     '/assets/hero-truck-transparent.png': 'assets/hero-truck-transparent.png',
+                     '/assets/hero-sequence.js': 'assets/hero-sequence.js',
                      '/assets/hero-truck-blue-orange.mp4': 'assets/hero-truck-blue-orange.mp4',
                      '/assets/hero-truck-blue-orange-poster.jpg': 'assets/hero-truck-blue-orange-poster.jpg'}
             if path in ('/sign-in', '/login', '/login/'):
