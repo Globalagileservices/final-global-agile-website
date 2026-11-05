@@ -13,6 +13,14 @@ python server.py
 
 Open http://127.0.0.1:8080. Stop the previous server with Ctrl+C first. Use `python server.py` instead of `python -m http.server`; the static server cannot run the lookup or account APIs.
 
+## Homepage scroll workflow
+
+The original forklift/container/truck sequence and its nine animated services are preserved. After that hero scrolls out, the repeated nine-service grid is replaced by the approved eight-step workflow: broker negotiation, carrier approval, booking/Rate Con, pickup/BOL, delivery/POD, factoring route, carrier payment, and the separate GAS dispatch-fee invoice.
+
+Normal vertical page scrolling moves the cards from left to right; scrolling upward reverses them. The workflow panel stays pinned through its finite card sequence, then scrolls away into the existing fees and remaining page sections. There are no Previous/Next buttons, horizontal drag handlers, nested scroll panels or automatic scroll resets. The existing Services links still target `#services`.
+
+Styles and behavior are isolated in `assets/workflow.css` and `assets/workflow.js`, both served by `server.py`. No additional packages are required to preview the website.
+
 ## Registration flow
 
 - Get Dispatched opens the staggered menu. Start carrier verification opens `/verification/` directly.
@@ -77,6 +85,13 @@ This is a local preview backend. Before production deployment, configure durable
 
 ```bash
 python -m unittest discover -s tests -v
+```
+
+When Node.js is available, run the dependency-free animation checks:
+
+```bash
+node tests/hero-scroll.cjs
+node tests/workflow-scroll.cjs
 ```
 
 These tests exercise the real HTTP handlers and database with a mocked lookup and mailbox: signup, password hashing, email codes, sessions and migration, plus load/POD ownership, private downloads, revenue rounding, verification/shortlist, CRM exports, invoice validation, disconnected payments, staff invitation replay/expiry, permission policies, bans and inquiry workflows. They do not create live accounts or send real emails. Live Google Script and SMTP delivery still need checks on the device/network running the preview.
