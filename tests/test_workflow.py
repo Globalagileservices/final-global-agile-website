@@ -42,7 +42,8 @@ class WorkflowIntegrationTests(unittest.TestCase):
         # Known-good checkpoint 7e536ea, confirmed by the owner on Android.
         self.assertEqual(hashlib.sha256(hero.encode()).hexdigest(), 'c0f5595a68f675f95d0b75f24dea793b30544dcc07e14211123f9d0a7ca3945f')
         protected = {
-            'assets/hero-sequence.js': '9dac93df801430d181b15af697d5aac2963e2a65',
+            # Mobile road anchoring approved separately; source poses/media stay protected.
+            'assets/hero-sequence.js': '6eca813065b09ec61d7f8e40ebdbf65446e0ce2d',
             'assets/hero-truck-blue-orange.mp4': 'ef8ea4c8a92a45a7c8015932145a70eed08acd18',
             'assets/hero-truck-blue-orange-poster.jpg': '54887c1f74de3a3b6cfe054abf0836bdc47b438e',
             'assets/hero-truck-transparent.png': '9534fd7cd01e6f22ff77068aaf1a52c53d18cb9d',

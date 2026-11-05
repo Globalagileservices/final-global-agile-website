@@ -20,26 +20,27 @@ for(let i=0;i<97;i++){const p=poseAt(i/24),rects=visibleSourceRects(p);assert(re
 assert(visible(visibleSourceRects(poseAt(.5)),500,500),'Forklift boom remains visible');
 assert(!visible(visibleSourceRects(poseAt(2.5)),500,850),'Old deformed wheel is removed');
 console.log('PASS native video clip: forklift retained, old truck removed, normalized source rectangles valid');
-for(const [width,height,portrait,modern] of [[1440,960,false,false],[430,932,true,true]]){
+for(const [width,height,portrait,modern] of [[1440,960,false,false],[430,932,true,true],[390,844,true,true],[360,740,true,true]]){
  const events={},queue=[],decoded=[],styles=()=>({setProperty(k,v){this[k]=v}});
  const ids=['track','scene','handling','source','truck-overlay','strip','letters','speed','error','truck-pose','loaded-container','footage-cutout'];
- const nodes=Object.fromEntries(ids.map(id=>[id,{style:styles(),dataset:{},attrs:{},scrollWidth:3000,offsetTop:0,setAttribute(k,v){this.attrs[k]=String(v)}}]));
+ const nodes=Object.fromEntries(ids.map(id=>[id,{style:styles(),dataset:{},attrs:{},scrollWidth:3000,offsetHeight:310,offsetTop:0,setAttribute(k,v){this.attrs[k]=String(v)}}]));
  Object.defineProperty(nodes.track,'offsetHeight',{get(){return parseFloat(this.style.height)}});
  const on=(k,fn)=>(events[k]??=[]).push(fn),emit=k=>(events[k]||[]).forEach(fn=>fn());
  const video=nodes.handling;Object.assign(video,{_time:0,seeking:false,readyState:2,duration:97/24,pause(){},load(){},addEventListener:(k,fn)=>on('video:'+k,fn)});
  Object.defineProperty(video,'currentTime',{get(){return this._time},set(value){this._time=value;this.requested=value;this.seeking=true;emit('video:seeking')}});
  if(modern)video.requestVideoFrameCallback=fn=>{decoded.push(fn);return decoded.length};
  const rims=Array.from({length:5},()=>({setAttribute(k,v){this[k]=v}})),cards=[{style:styles(),getBoundingClientRect:()=>({left:width/2})}];
- const reduced={matches:false},context={document:{getElementById:id=>nodes[id],querySelectorAll:q=>q==='.card'?cards:rims},innerWidth:width,innerHeight:height,scrollY:1500,performance:{now:()=>0},matchMedia:q=>q.includes('prefers-reduced')?reduced:{matches:portrait},requestAnimationFrame:fn=>{queue.push(fn);return queue.length},addEventListener:on,Image:class{},URLSearchParams,location:{search:'',hash:''},window:{history:{}}};
+ const reduced={matches:false},context={document:{getElementById:id=>nodes[id],querySelectorAll:q=>q==='.card'?cards:rims,querySelector:q=>q==='.pill'?{offsetHeight:34}:null},getComputedStyle:()=>({top:portrait?'44px':'76px'}),innerWidth:width,innerHeight:height,scrollY:1500,performance:{now:()=>0},matchMedia:q=>q.includes('prefers-reduced')?reduced:{matches:portrait},requestAnimationFrame:fn=>{queue.push(fn);return queue.length},addEventListener:on,Image:class{},URLSearchParams,location:{search:'',hash:''},window:{history:{}}};
  context.scrollTo=(_x,y)=>context.scrollY=y;vm.runInNewContext(source,context);
  assert.equal(context.scrollY,0,'Reload resets saved end-of-hero scroll');assert.equal(context.window.history.scrollRestoration,'manual');
  let now=0;const tick=()=>queue.shift()(now+=16),commit=()=>{let count=0;while(video.seeking){assert(++count<10);video.seeking=false;if(modern)decoded.shift()(now,{mediaTime:video.currentTime});emit('video:seeked')}};
  const end=video.duration-1/48,go=t=>{context.scrollY=t/end*2.4*height;tick();commit();tick();commit()};
- tick();assert.equal(nodes.scene.dataset.phase,'lift');assert.equal(nodes['truck-pose'].attrs.visibility,'hidden');
+ const checkLayout=()=>{const edge=parseFloat(nodes.scene.style['--edge-px']);if(portrait){assert.equal(edge,height-44-310-34-44,'Road reserves only card panel plus its padding');assert.equal(video.style.top,nodes['truck-overlay'].style.top,'Video and transparent sprite stay aligned');}else{const scale=Math.max(width/1920,height/1080);const expected=(height-1080*scale)/2+poseAt(video.currentTime).floor*scale;assert(Math.abs(edge-expected)<1e-6,'Desktop road geometry stays unchanged');}};
+ tick();checkLayout();assert.equal(nodes.scene.dataset.phase,'lift');assert.equal(nodes['truck-pose'].attrs.visibility,'hidden');
  context.scrollY=2.5/end*2.4*height;tick();assert.equal(nodes.scene.dataset.phase,'lift','Changing currentTime must not skip ahead of the decoded video frame');commit();tick();commit();assert.equal(nodes.scene.dataset.phase,'load');assert.equal(nodes['loaded-container'].attrs.visibility,'hidden');
- go(end);assert.equal(nodes.scene.dataset.phase,'drive');assert.equal(nodes['loaded-container'].attrs.visibility,'visible');
+ go(end);assert.equal(nodes.scene.dataset.phase,'drive');assert.equal(nodes['loaded-container'].attrs.visibility,'visible');checkLayout();
  const stopped=nodes['truck-pose'].attrs.transform,angle=rims[0].transform;tick();assert.equal(nodes['truck-pose'].attrs.transform,stopped);assert.equal(rims[0].transform,angle,'No idle rotation');
- go(.5);assert.equal(nodes.scene.dataset.phase,'lift');assert.equal(nodes['truck-pose'].attrs.visibility,'hidden');
+ go(.5);assert.equal(nodes.scene.dataset.phase,'lift');assert.equal(nodes['truck-pose'].attrs.visibility,'hidden');checkLayout();
  go(end);assert.equal(nodes['truck-pose'].attrs.transform,stopped,'Reverse and return restores pose');
  reduced.matches=true;tick();assert.equal(rims[0].transform,'rotate(0 0 0)');emit('resize');assert(Number.isFinite(parseFloat(nodes.scene.style['--edge-px'])));
  context.scrollY=1500;emit('pageshow');assert.equal(context.scrollY,0);
