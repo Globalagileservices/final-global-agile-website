@@ -42,22 +42,22 @@
 <style id="shared-signin-style">.nav-right .sign-in-link{display:inline-flex;align-items:center;justify-content:center;background:var(--blue);color:#fff;border:1px solid var(--blue);border-radius:100px;padding:13px 20px;min-height:40px}.nav-right .sign-in-link:hover{background:#1746df}@media(max-width:767px){.nav-right .sign-in-link{padding:10px 12px}}@media(max-width:360px){.nav-right>a[href="#content"]{display:none}}</style>
 <style id="hero-wheel-styles">
 .scene{background:linear-gradient(to bottom,#fff 0,#fff var(--edge-px,50vh),#111 var(--edge-px,50vh),#111 100%)}
-.hero-sequence{position:absolute;z-index:2;overflow:visible;pointer-events:none}
-.scene .source-video{position:static;width:1920px;height:1080px;object-fit:fill;display:block;filter:url("#hero-white-key")}
+.hero-sequence{position:absolute;z-index:3;overflow:visible;pointer-events:none}
+.scene video{z-index:2;clip-path:url("#footage-clip");filter:url("#hero-white-key");object-fit:fill}
 </style>
 </head>
 <body>
 <main class="track" id="track"><nav class="nav"><a class="brand" href="#">GaS</a><div class="nav-right"><a href="#content">→ Explore</a><a class="follow" href="#about">About</a><a class="sign-in-link" href="/sign-in/">Sign in</a><button class="dispatch-toggle" type="button" data-dispatch-menu aria-haspopup="dialog" aria-controls="dispatch-menu" aria-expanded="false"><span>Get dispatched</span><span class="dispatch-plus" aria-hidden="true">+</span></button></div></nav>
-<section class="scene" id="scene" aria-label="Freight handling animation and services"><svg id="handling" class="hero-sequence" viewBox="0 0 1920 1080" role="img" aria-label="Forklift lifts an orange container, loads the blue truck, then the truck drives" xmlns="http://www.w3.org/2000/svg">
+<section class="scene" id="scene" aria-label="Freight handling animation and services"><video id="handling" muted playsinline preload="auto" poster="/assets/hero-truck-blue-orange-poster.jpg"><source id="source" src="/assets/hero-truck-blue-orange.mp4" type="video/mp4"></video><svg id="truck-overlay" class="hero-sequence" viewBox="0 0 1920 1080" role="img" aria-label="Forklift lifts an orange container, loads the blue truck, then the truck drives" xmlns="http://www.w3.org/2000/svg">
 <defs>
 <filter id="hero-white-key" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 -12 -12 -12 0 35"/></filter>
-<mask id="footage-mask" maskUnits="userSpaceOnUse" maskContentUnits="userSpaceOnUse" x="0" y="0" width="1920" height="1080" style="mask-type:luminance"><rect width="1920" height="1080" fill="white"/><rect id="erase-road" y="896" width="1920" height="1080" fill="black"/><rect id="erase-chassis" width="0" height="0" fill="black"/><rect id="erase-cab" width="0" height="0" fill="black"/><rect id="erase-container" width="0" height="0" fill="black"/></mask>
+<clipPath id="footage-clip" clipPathUnits="objectBoundingBox"><path id="footage-cutout" d="M0 0H1V0.83H0Z"/></clipPath>
 <clipPath id="sprite-bounds"><rect x="260" y="340" width="1580" height="338"/></clipPath>
 <clipPath id="truck-base-clip"><rect x="260" y="574" width="1265" height="104"/><rect x="1510" y="340" width="330" height="338"/></clipPath>
 <clipPath id="truck-container-clip"><rect x="260" y="340" width="1250" height="234"/></clipPath>
 <linearGradient id="rim-light" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff" stop-opacity=".58"/><stop offset=".48" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".35"/></linearGradient>
 </defs>
-<g mask="url(#footage-mask)"><foreignObject width="1920" height="1080"><video xmlns="http://www.w3.org/1999/xhtml" id="source-video" class="source-video" muted playsinline preload="auto" poster="/assets/hero-truck-blue-orange-poster.jpg"><source src="/assets/hero-truck-blue-orange.mp4" type="video/mp4"/></video></foreignObject></g>
+
 <g id="truck-pose" visibility="hidden" clip-path="url(#sprite-bounds)">
 <g clip-path="url(#truck-base-clip)"><image href="/assets/hero-truck-transparent.png" width="2005" height="784"/></g>
 <g id="loaded-container" visibility="hidden" clip-path="url(#truck-container-clip)"><image href="/assets/hero-truck-transparent.png" width="2005" height="784"/></g>

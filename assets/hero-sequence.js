@@ -16,48 +16,53 @@ function poseAt(time,serviceProgress=0,reduced=false){
   container:{x:cx-7,y:cy-5,width:cw+14,height:ch+10},
   phase:t<1.2?'lift':t<2?'approach':t<2.92?'load':t<3.05?'release':'drive'};
 }
-const api={poseAt,duration:4,frames};
+// Subtract the old vehicle and road using positive rectangles. No XOR holes,
+// foreignObject, SVG masks on video, canvas readback or per-pixel mobile work.
+function visibleSourceRects(p){
+ let kept=[{x:0,y:0,width:1920,height:p.floor}];
+ const cuts=p.present?[p.chassis,p.cab]:[];if(p.loaded)cuts.push(p.container);
+ for(const cut of cuts){const next=[];for(const r of kept){
+  const x=Math.max(r.x,cut.x),y=Math.max(r.y,cut.y),right=Math.min(r.x+r.width,cut.x+cut.width),bottom=Math.min(r.y+r.height,cut.y+cut.height);
+  if(x>=right||y>=bottom){next.push(r);continue;}
+  if(y>r.y)next.push({x:r.x,y:r.y,width:r.width,height:y-r.y});
+  if(bottom<r.y+r.height)next.push({x:r.x,y:bottom,width:r.width,height:r.y+r.height-bottom});
+  if(x>r.x)next.push({x:r.x,y,width:x-r.x,height:bottom-y});
+  if(right<r.x+r.width)next.push({x:right,y,width:r.x+r.width-right,height:bottom-y});
+ }kept=next;}return kept;
+}
+function clipPathFor(p){return visibleSourceRects(p).map(r=>`M${r.x/1920} ${r.y/1080}h${r.width/1920}v${r.height/1080}h${-r.width/1920}Z`).join(' ')}
+const api={poseAt,visibleSourceRects,clipPathFor,duration:4,frames};
 if(typeof module==='object'&&module.exports)module.exports=api;
 root.GASHeroSequence=api;
 if(typeof document==='undefined')return;
-const $=id=>document.getElementById(id),track=$('track'),scene=$('scene'),svg=$('handling'),video=$('source-video'),strip=$('strip'),letters=$('letters'),speed=$('speed'),truck=$('truck-pose'),loaded=$('loaded-container');
-const cards=[...document.querySelectorAll('.card')],rims=[...document.querySelectorAll('.rim-sheen')],mobile=matchMedia('(max-width:767px), (orientation:portrait)'),reduced=matchMedia('(prefers-reduced-motion:reduce)');
-const A=2.4;
-let vw=innerWidth,vh=innerHeight,B=2,stripWidth=0,lettersWidth=0,w=1920,h=1080,top=0,target=0,service=0,lastY=scrollY,lastT=performance.now(),velocity=0,recSpeed=null;
-function rect(id,r,show=true){const el=$(id);for(const [k,v] of Object.entries(r))el.setAttribute(k,v);el.setAttribute('visibility',show?'visible':'hidden')}
-function composite(){
- // Use the displayed video's time, never the requested time, to prevent double trucks during seeking.
- const p=poseAt(video.currentTime||0,service,reduced.matches);
- rect('erase-road',{x:0,y:p.floor,width:1920,height:1080});
- rect('erase-chassis',p.chassis,p.present);rect('erase-cab',p.cab,p.present);rect('erase-container',p.container,p.loaded);
+const $=id=>document.getElementById(id),svg=$('truck-overlay'),scene=$('scene'),truck=$('truck-pose'),loaded=$('loaded-container'),cutout=$('footage-cutout');
+const rims=[...document.querySelectorAll('.rim-sheen')],reduced=matchMedia('(prefers-reduced-motion:reduce)'),nativeVideo=$('handling');let clipTop=0,clipHeight=1080,displayedTime=0,lastService=0;
+api.layout=({w,h,left,top})=>{clipTop=top;clipHeight=h;Object.assign(svg.style,{width:w+'px',height:h+'px',left:left+'px',top:top+'px'})};
+api.frame=(_requestedTime,service=lastService)=>{
+ lastService=service;const p=poseAt(displayedTime,service,reduced.matches);
+ cutout.setAttribute('d',clipPathFor(p));
  truck.setAttribute('visibility',p.present?'visible':'hidden');loaded.setAttribute('visibility',p.loaded?'visible':'hidden');
  truck.setAttribute('transform',`translate(${p.x} ${p.y}) scale(${p.scale})`);
  rims.forEach(rim=>rim.setAttribute('transform',`rotate(${p.angle} 0 0)`));
- scene.style.setProperty('--edge-px',(top+p.floor*h/1080)+'px');scene.dataset.phase=p.phase;
+ scene.style.setProperty('--edge-px',(clipTop+p.floor*clipHeight/1080)+'px');scene.dataset.phase=p.phase;
+};
+// currentTime changes before a seeked frame is painted. Use the decoded media time.
+if(typeof nativeVideo.requestVideoFrameCallback==='function'){
+ const decoded=(_now,metadata)=>{displayedTime=metadata.mediaTime;api.frame();nativeVideo.requestVideoFrameCallback(decoded)};nativeVideo.requestVideoFrameCallback(decoded);
+}else{
+ const decoded=()=>{displayedTime=nativeVideo.currentTime;api.frame()};nativeVideo.addEventListener('seeked',decoded);nativeVideo.addEventListener('loadeddata',decoded);
 }
-function measure(){
- vw=innerWidth;vh=innerHeight;stripWidth=strip.scrollWidth;lettersWidth=letters.scrollWidth;B=((stripWidth+.45*vw)/vw)*1.1;track.style.height=((1+A+B)*vh)+'px';
- let left;if(mobile.matches){w=1.55*vw;h=w*1080/1920;left=vw*.5-w*.4;top=vh*.36-.448*h}else{const scale=Math.max(vw/1920,vh/1080);w=1920*scale;h=1080*scale;left=(vw-w)/2;top=(vh-h)/2}
- Object.assign(svg.style,{width:w+'px',height:h+'px',left:left+'px',top:top+'px'});composite();
-}
-function seek(){if(video.readyState>=1&&!video.seeking&&Math.abs(target-video.currentTime)>1/48){try{video.currentTime=target}catch(_){}}}
-function draw(now){
- const y=clamp(scrollY-track.offsetTop,0,Math.max(0,track.offsetHeight-vh)),dt=Math.max(1,now-lastT),q=clamp(y/(A*vh));service=clamp((y-A*vh)/(B*vh));
- velocity=recSpeed===null?velocity+(clamp(Math.abs(y-lastY)/dt*30,0,99)-velocity)*.2:recSpeed;lastY=y;lastT=now;
- target=reduced.matches?4:q*4;seek();composite();
- scene.style.setProperty('--ph',q>=.94?'1':'0');speed.textContent=String(Math.round(velocity)).padStart(2,'0')+' KM/H';
- strip.style.transform=`translate3d(${vw-service*(stripWidth+.45*vw)}px,0,0)`;letters.style.transform=`translate3d(${vw-service*(lettersWidth+vw)}px,0,0)`;
- for(const card of cards){const rect=card.getBoundingClientRect();card.style.setProperty('--s',(clamp((.98-rect.left/vw)/.3,-.4,1.6)*100)+'%')}
- requestAnimationFrame(draw);
-}
-video.pause();video.addEventListener('play',()=>video.pause());
-video.addEventListener('loadedmetadata',()=>{video.pause();seek();composite()});
-video.addEventListener('seeked',()=>{composite();seek()});video.addEventListener('loadeddata',composite);
-video.addEventListener('error',()=>{$('error').style.display='block'});
 const sprite=new Image();sprite.onerror=()=>{$('error').style.display='block'};sprite.src='/assets/hero-truck-transparent.png';
-addEventListener('resize',measure,{passive:true});if(document.fonts)document.fonts.ready.then(measure);
-measure();requestAnimationFrame(draw);
-if(new URLSearchParams(location.search).get('rec')==='1'){
- root.__recTime=(_video,t)=>{const p=clamp((t/11-.04)/.92),eased=p*p*(3-2*p);scrollTo(0,eased*(track.offsetHeight-vh));target=clamp(eased*(track.offsetHeight-vh)/(A*vh))*4;recSpeed=clamp(6*p*(1-p)*8,0,99);seek();composite();return target};
-}
+// A fresh homepage/reload must show the lift, not Chrome's saved end-of-hero position.
+if(!location.hash){if(root.history)root.history.scrollRestoration='manual';scrollTo(0,0);addEventListener('pageshow',()=>scrollTo(0,0),{once:true})}
 })(typeof window==='object'?window:globalThis);
+
+// Extracted from gas-polsia-frontend-package.zip/index.html. Keep native HTML video.
+if(typeof document!=='undefined'){
+
+(()=>{'use strict';const A=2.4,clipLength=4.04;const $=id=>document.getElementById(id),track=$('track'),scene=$('scene'),video=$('handling'),strip=$('strip'),letters=$('letters'),speed=$('speed');const cards=[...document.querySelectorAll('.card')];const mobile=matchMedia('(max-width:767px), (orientation:portrait)');let vw=innerWidth,vh=innerHeight,B=2,stripWidth=0,lettersWidth=0,clipTop=0,clipHeight=0,cur=0,target=0,seeking=false,lastY=scrollY,lastT=performance.now(),velocity=0,record=false,recProgress=0,recSpeed=0;const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));const src1080='/assets/hero-truck-blue-orange.mp4',src720='/assets/hero-truck-blue-orange.mp4';if(innerWidth<=900){$('source').src=src720;video.load()}video.pause();video.addEventListener('play',()=>video.pause());video.addEventListener('error',()=>$('error').style.display='block');video.addEventListener('seeking',()=>seeking=true);video.addEventListener('seeked',()=>{seeking=false;cur=video.currentTime;if(Math.abs(target-video.currentTime)>1/60)seek()});function seek(){if(!seeking&&video.readyState>=1&&Math.abs(target-video.currentTime)>1/60){try{video.currentTime=clamp(target,0,Math.max(0,(video.duration||clipLength)-1/48))}catch(e){}}}function measure(){vw=innerWidth;vh=innerHeight;stripWidth=strip.scrollWidth;lettersWidth=letters.scrollWidth;B=((stripWidth+.45*vw)/vw)*1.1;track.style.height=((1+A+B)*vh)+'px';let w,h,left,top;if(mobile.matches){w=1.55*vw;h=w*1080/1920;left=vw*.5-w*.4;top=vh*.36-.448*h}else{const scale=Math.max(vw/1920,vh/1080);w=1920*scale;h=1080*scale;left=(vw-w)/2;top=(vh-h)/2}Object.assign(video.style,{width:w+'px',height:h+'px',left:left+'px',top:top+'px',objectFit:'fill'});clipTop=top;clipHeight=h;window.GASHeroSequence.layout({w,h,left,top});scene.style.setProperty('--edge-px',(top+.448*h)+'px')}function draw(now){const y=clamp(scrollY,0,Math.max(0,track.offsetHeight-vh)),dt=Math.max(1,now-lastT);if(!record){const instant=clamp(Math.abs(y-lastY)/dt/32,0,99);velocity+=(instant-velocity)*.2}else velocity=recSpeed;lastY=y;lastT=now;const q=clamp(y/(A*vh)),r=clamp((y-A*vh)/(B*vh));target=q*((video.duration&&Number.isFinite(video.duration)?video.duration:clipLength)-1/48);cur+=(target-cur)*.2;if(Math.abs(cur-target)<.0005)cur=target;if(!seeking&&Math.abs(cur-video.currentTime)>1/60&&video.readyState>=1){try{video.currentTime=cur}catch(e){}}scene.style.setProperty('--ph',q>=.94?'1':'0');speed.textContent=String(Math.round(velocity)).padStart(2,'0')+' KM/H';strip.style.transform=`translate3d(${vw-r*(stripWidth+.45*vw)}px,0,0)`;letters.style.transform=`translate3d(${vw-r*(lettersWidth+vw)}px,0,0)`;for(const card of cards){const rect=card.getBoundingClientRect();const s=clamp((.98-rect.left/vw)/.3,-.4,1.6)*100;card.style.setProperty('--s',s+'%')}window.GASHeroSequence.frame(video.currentTime,r);requestAnimationFrame(draw)}addEventListener('resize',measure,{passive:true});video.addEventListener('loadedmetadata',()=>{video.pause();seek()});measure();requestAnimationFrame(draw);
+// Deterministic recorder interface: call __recTime(video, seconds) for each captured frame.
+if(new URLSearchParams(location.search).get('rec')==='1'){record=true;const anim=document.createElement('div').animate([{opacity:0,offset:0},{opacity:0,offset:.04},{opacity:1,offset:.96,easing:'cubic-bezier(.4,.05,.55,.95)'},{opacity:1,offset:1}],{duration:11000,fill:'both'});anim.pause();window.__recTime=(v,t)=>{const x=clamp(t/11);const p=x<=.04?0:x>=.96?1:(x-.04)/.92;const eased=p*p*(3-2*p);const max=track.offsetHeight-vh;const y=eased*max;recSpeed=clamp(Math.abs((6*p*(1-p)/.92)*(max/11000))/32,0,99);scrollTo(0,y);const q=clamp(y/(A*vh));target=q*((video.duration||clipLength)-1/48);cur=target;if(video.readyState>=1&&!video.seeking)video.currentTime=target;anim.currentTime=clamp(t*1000,0,11000);return target};window.__recAnimation=anim}
+})();
+
+}

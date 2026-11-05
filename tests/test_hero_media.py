@@ -32,10 +32,11 @@ class HeroMediaTests(unittest.TestCase):
         self.assertEqual(headers['Content-Type'], 'text/javascript; charset=utf-8')
         self.assertIn(b'function poseAt', body)
         html = self.request('/')[1].decode()
-        self.assertIn('id="source-video"', html)
+        self.assertIn('<video id="handling"', html)
+        self.assertNotIn('foreignObject', html)
         self.assertIn('src="/assets/hero-truck-blue-orange.mp4"', html)
         self.assertIn('src="/assets/hero-sequence.js"', html)
-        self.assertIn('id="footage-mask"', html)
+        self.assertIn('id="footage-clip"', html)
         self.assertIn('id="truck-pose"', html)
 
     def request(self, path, byte_range=None):
