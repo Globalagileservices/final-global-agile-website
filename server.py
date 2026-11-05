@@ -370,7 +370,9 @@ def handler_for(app):
                      '/invite/': 'invite/index.html',
                      '/request-service/': 'request-service/index.html',
                      '/assets/public-forms.js': 'assets/public-forms.js',
-                     '/assets/sign-in.js': 'assets/sign-in.js'}
+                     '/assets/sign-in.js': 'assets/sign-in.js',
+                     '/assets/hero-truck-blue-orange.mp4': 'assets/hero-truck-blue-orange.mp4',
+                     '/assets/hero-truck-blue-orange-poster.jpg': 'assets/hero-truck-blue-orange-poster.jpg'}
             if path in ('/sign-in', '/login', '/login/'):
                 self.send_response(308)
                 self.send_header('Location', '/sign-in/')
@@ -390,9 +392,30 @@ def handler_for(app):
             except OSError:
                 self.send_json(404, {'error': 'Page not found.'})
                 return
-            self.send_response(200)
-            types = {'.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript'}
-            self.send_header('Content-Type', types[Path(name).suffix] + '; charset=utf-8')
+            suffix = Path(name).suffix
+            total = len(body)
+            start, end, partial = 0, total - 1, False
+            if suffix == '.mp4' and self.headers.get('Range'):
+                match = re.fullmatch(r'bytes=(\d*)-(\d*)', self.headers['Range'])
+                if match and (match[1] or match[2]):
+                    start = int(match[1]) if match[1] else max(0, total - int(match[2]))
+                    end = min(total - 1, int(match[2])) if match[1] and match[2] else total - 1
+                    partial = start <= end and start < total
+                if not partial:
+                    self.send_response(416)
+                    self.send_header('Content-Range', f'bytes */{total}')
+                    self.send_header('Content-Length', '0')
+                    self.end_headers()
+                    return
+                body = body[start:end + 1]
+            self.send_response(206 if partial else 200)
+            types = {'.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8',
+                     '.js': 'text/javascript; charset=utf-8', '.mp4': 'video/mp4', '.jpg': 'image/jpeg'}
+            self.send_header('Content-Type', types[suffix])
+            if suffix == '.mp4':
+                self.send_header('Accept-Ranges', 'bytes')
+            if partial:
+                self.send_header('Content-Range', f'bytes {start}-{end}/{total}')
             self.send_header('Content-Length', str(len(body)))
             self.send_header('Cache-Control', 'no-store' if path.startswith(('/admin/', '/carrier/')) else 'no-cache')
             self.send_header('X-Content-Type-Options', 'nosniff')
