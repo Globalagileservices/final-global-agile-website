@@ -9,18 +9,21 @@ function poseAt(time,serviceProgress=0,reduced=false){
  const t=clamp(time,0,4),i=clamp(Math.floor(t*24+.001),0,frames.length-1),[floor,cx,cy,cw,ch]=frames[i];
  const scale=t<=3?1172/1228:cw/1228,left=t<2?interpolate(t):t<=3?234:cx;
  const present=t>=1.2,loaded=t>=2.92,drive=reduced?0:Math.max(0,t-3)*45+serviceProgress*240;
+ const stableContainer=t>=1.7,cargoOpacity=clamp((t-1.5)/.2),dock=clamp((t-2.6)/.32);
+ const cargo={x:cx+(left-10*scale+drive-cx)*dock,y:cy+(floor-330*scale-cy)*dock,width:cw+(1250*scale-cw)*dock,height:ch+(234*scale-ch)*dock};
  const angle=reduced?0:t<2?(234-left)*.35:t<3?0:(t-3)*250+serviceProgress*440;
  return {time:t,index:i,floor,scale,left,drive,angle,present,loaded,x:left-270*scale+drive,y:floor-670*scale,
+  stableContainer,cargo,cargoOpacity,
   chassis:{x:left-24,y:floor-106*scale,width:2200,height:120*scale},
   cab:{x:left+1238*scale,y:floor-335*scale,width:1900,height:350*scale},
   container:{x:cx-7,y:cy-5,width:cw+14,height:ch+10},
   phase:t<1.2?'lift':t<2?'approach':t<2.92?'load':t<3.05?'release':'drive'};
 }
-// Subtract the old vehicle and road using positive rectangles. No XOR holes,
-// foreignObject, SVG masks on video, canvas readback or per-pixel mobile work.
+// Subtract the original vehicle and road using positive rectangles.
+// The alpha surface applies the same cuts to the decoded video frame.
 function visibleSourceRects(p){
  let kept=[{x:0,y:0,width:1920,height:p.floor}];
- const cuts=p.present?[p.chassis,p.cab]:[];if(p.loaded)cuts.push(p.container);
+ const cuts=p.present?[p.chassis,p.cab]:[];if(p.stableContainer)cuts.push(p.container);
  for(const cut of cuts){const next=[];for(const r of kept){
   const x=Math.max(r.x,cut.x),y=Math.max(r.y,cut.y),right=Math.min(r.x+r.width,cut.x+cut.width),bottom=Math.min(r.y+r.height,cut.y+cut.height);
   if(x>=right||y>=bottom){next.push(r);continue;}
@@ -31,24 +34,89 @@ function visibleSourceRects(p){
  }kept=next;}return kept;
 }
 function clipPathFor(p){return visibleSourceRects(p).map(r=>`M${r.x/1920} ${r.y/1080}h${r.width/1920}v${r.height/1080}h${-r.width/1920}Z`).join(' ')}
-const api={poseAt,visibleSourceRects,clipPathFor,duration:4,frames};
+// A real alpha surface avoids Android's SVG-filter-on-video white rectangles.
+// The native video remains the seek/decode source; no per-frame DOM images are loaded.
+function createFootageSurface(video) {
+ const canvas=document.createElement('canvas');canvas.width=1920;canvas.height=1080;
+ canvas.className='hero-footage';canvas.setAttribute('aria-hidden','true');
+ Object.assign(canvas.style,{position:'absolute',zIndex:'2',pointerEvents:'none'});
+ let gl=null,ctx=null,program,texture,position,uniforms,lastFrame=-1,lost=false;
+ try{gl=canvas.getContext('webgl',{alpha:true,premultipliedAlpha:false,antialias:false,depth:false,stencil:false})}catch(_){}
+ if(gl){
+  const shader=(type,source)=>{const s=gl.createShader(type);gl.shaderSource(s,source);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));return s};
+  try{
+   program=gl.createProgram();
+   gl.attachShader(program,shader(gl.VERTEX_SHADER,'attribute vec2 position; varying vec2 uv; void main(){uv=vec2((position.x+1.0)*0.5,(1.0-position.y)*0.5);gl_Position=vec4(position,0.0,1.0);}'));
+   gl.attachShader(program,shader(gl.FRAGMENT_SHADER,`precision highp float;
+    uniform sampler2D source; uniform float floorY; uniform vec4 cuts[3]; varying vec2 uv;
+    void main(){vec2 p=uv*vec2(1920.0,1080.0);
+     if(p.y>=floorY)discard;
+     for(int i=0;i<3;i++){vec4 r=cuts[i];if(p.x>=r.x&&p.y>=r.y&&p.x<r.x+r.z&&p.y<r.y+r.w)discard;}
+     vec3 c=texture2D(source,uv).rgb;float a=1.0-smoothstep(0.82,0.95,min(c.r,min(c.g,c.b)));
+     if(a<0.003)discard;
+     c=clamp((c-vec3(1.0-a))/a,0.0,1.0);gl_FragColor=vec4(c,a);
+    }`));
+   gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));gl.useProgram(program);
+   const buffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
+   position=gl.getAttribLocation(program,'position');gl.enableVertexAttribArray(position);gl.vertexAttribPointer(position,2,gl.FLOAT,false,0,0);
+   texture=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,texture);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+   uniforms={floor:gl.getUniformLocation(program,'floorY'),cuts:gl.getUniformLocation(program,'cuts[0]')};gl.uniform1i(gl.getUniformLocation(program,'source'),0);
+   gl.clearColor(0,0,0,0);gl.viewport(0,0,1920,1080);
+  }catch(_){gl=null;}
+ }
+ if(!gl){
+  // A separate canvas is necessary once a WebGL context has been requested.
+  const fallback=document.createElement('canvas');fallback.width=1920;fallback.height=1080;
+  ctx=fallback.getContext('2d',{willReadFrequently:true});if(!ctx)return null;
+  canvas.width=1920; // The fallback surface is used directly below.
+  fallback.className=canvas.className;fallback.setAttribute('aria-hidden','true');fallback.style.cssText=canvas.style.cssText;
+  return create2DSurface(fallback,ctx,video);
+ }
+ video.parentNode.insertBefore(canvas,video.nextSibling);video.style.opacity='0';
+ canvas.addEventListener('webglcontextlost',event=>{event.preventDefault();lost=true;lastFrame=-1;});
+ // A context restoration rebuilds its resources instead of leaving a blank forklift.
+ canvas.addEventListener('webglcontextrestored',()=>{canvas.remove();video.style.opacity='';video.dispatchEvent(new Event('hero-context-restored'));});
+ return {layout(box){Object.assign(canvas.style,box)},draw(p){if(lost||video.readyState<2||lastFrame===p.index)return;
+  gl.clear(gl.COLOR_BUFFER_BIT);gl.bindTexture(gl.TEXTURE_2D,texture);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,video);
+  gl.uniform1f(uniforms.floor,p.floor);gl.uniform4fv(uniforms.cuts,new Float32Array(footageCuts(p).flatMap(r=>[r.x,r.y,r.width,r.height])));
+  gl.drawArrays(gl.TRIANGLE_STRIP,0,4);lastFrame=p.index;}};
+}
+function footageCuts(p){return [p.present?p.chassis:{x:0,y:0,width:0,height:0},p.present?p.cab:{x:0,y:0,width:0,height:0},p.stableContainer?p.container:{x:0,y:0,width:0,height:0}]}
+function create2DSurface(canvas,ctx,video){
+ video.parentNode.insertBefore(canvas,video.nextSibling);video.style.opacity='0';let lastFrame=-1;
+ return {layout(box){Object.assign(canvas.style,box)},draw(p){if(video.readyState<2||lastFrame===p.index)return;
+  ctx.clearRect(0,0,1920,1080);ctx.drawImage(video,0,0,1920,1080);const image=ctx.getImageData(0,0,1920,1080),d=image.data;
+  for(let i=0;i<d.length;i+=4){const v=Math.min(d[i],d[i+1],d[i+2])/255,t=Math.max(0,Math.min(1,(v-.82)/.13)),a=1-t*t*(3-2*t);d[i+3]=Math.round(a*255);if(a>0){for(let k=0;k<3;k++)d[i+k]=Math.max(0,Math.min(255,(d[i+k]-255*(1-a))/a));}}
+  ctx.putImageData(image,0,0);ctx.clearRect(0,p.floor,1920,1080-p.floor);for(const r of footageCuts(p))ctx.clearRect(r.x,r.y,r.width,r.height);lastFrame=p.index;}};
+}
+
+const api={poseAt,visibleSourceRects,clipPathFor,createFootageSurface,footageCuts,duration:4,frames};
 if(typeof module==='object'&&module.exports)module.exports=api;
 root.GASHeroSequence=api;
 if(typeof document==='undefined')return;
 const $=id=>document.getElementById(id),svg=$('truck-overlay'),scene=$('scene'),truck=$('truck-pose'),loaded=$('loaded-container'),cutout=$('footage-cutout');
 const rims=[...document.querySelectorAll('.rim-sheen')],reduced=matchMedia('(prefers-reduced-motion:reduce)'),nativeVideo=$('handling');let clipTop=0,clipHeight=1080,displayedTime=0,lastService=0,targetRoadY=null;
+let surface=typeof document.createElement==='function'?createFootageSurface(nativeVideo):null;
+nativeVideo.addEventListener('hero-context-restored',()=>{surface=createFootageSurface(nativeVideo);api.frame()});
 api.layout=({w,h,left,top,roadY=null})=>{clipTop=top;clipHeight=h;targetRoadY=roadY;Object.assign(svg.style,{width:w+'px',height:h+'px',left:left+'px',top:top+'px'})};
 api.frame=(_requestedTime,service=lastService)=>{
  lastService=service;const p=poseAt(displayedTime,service,reduced.matches);
  cutout.setAttribute('d',clipPathFor(p));
- truck.setAttribute('visibility',p.present?'visible':'hidden');loaded.setAttribute('visibility',p.loaded?'visible':'hidden');
+ truck.setAttribute('visibility',p.present?'visible':'hidden');loaded.setAttribute('visibility',p.cargoOpacity>0?'visible':'hidden');
+ loaded.setAttribute('opacity',p.cargoOpacity);
+ loaded.setAttribute('transform',`translate(${p.cargo.x} ${p.cargo.y}) scale(${p.cargo.width/1250} ${p.cargo.height/234}) translate(-260 -340)`);
+ if(surface)surface.draw(p);
  truck.setAttribute('transform',`translate(${p.x} ${p.y}) scale(${p.scale})`);
  rims.forEach(rim=>rim.setAttribute('transform',`rotate(${p.angle} 0 0)`));
  // On phones keep the road above the measured services panel throughout the sequence.
  const frameTop=targetRoadY===null?clipTop:targetRoadY-p.floor*clipHeight/1080;
  if(targetRoadY!==null){nativeVideo.style.top=frameTop+'px';svg.style.top=frameTop+'px'}
+ if(surface)surface.layout({width:svg.style.width,height:svg.style.height,left:svg.style.left,top:frameTop+'px'});
  scene.style.setProperty('--edge-px',(frameTop+p.floor*clipHeight/1080)+'px');scene.dataset.phase=p.phase;
 };
+// A hidden native video still supplies decoded frames. seeked also covers mobile
+// browsers that suspend video-frame callbacks for transparent source elements.
+nativeVideo.addEventListener('seeked',()=>{displayedTime=nativeVideo.currentTime;api.frame()});
 // currentTime changes before a seeked frame is painted. Use the decoded media time.
 if(typeof nativeVideo.requestVideoFrameCallback==='function'){
  const decoded=(_now,metadata)=>{displayedTime=metadata.mediaTime;api.frame();nativeVideo.requestVideoFrameCallback(decoded)};nativeVideo.requestVideoFrameCallback(decoded);

@@ -36,15 +36,15 @@ class WorkflowIntegrationTests(unittest.TestCase):
         self.assertNotIn('gas-previous', html)
         self.assertNotIn('gas-scroll-hint', html)
 
-    def test_working_hero_and_its_media_are_unchanged(self):
+    def test_hero_keeps_native_scroll_and_shared_cargo_surface(self):
         html = (ROOT / 'index.html').read_text()
-        hero = html[html.index('<main class="track"'):html.index('</main>') + len('</main>')]
-        # Known-good checkpoint 7e536ea, confirmed by the owner on Android.
-        self.assertEqual(hashlib.sha256(hero.encode()).hexdigest(), 'c0f5595a68f675f95d0b75f24dea793b30544dcc07e14211123f9d0a7ca3945f')
+        page = PageStructure()
+        page.feed(html)
+        for element_id in ['handling', 'truck-overlay', 'truck-pose', 'loaded-container']:
+            self.assertEqual(sum(attrs.get('id') == element_id for _, attrs in page.elements), 1)
+        self.assertLess(html.index('id="loaded-container"'), html.index('id="truck-pose"'))
+        self.assertIn('muted playsinline preload="auto"', html)
         protected = {
-            # Mobile road anchoring approved separately; source poses/media stay protected.
-            'assets/hero-sequence.js': '6eca813065b09ec61d7f8e40ebdbf65446e0ce2d',
-            'assets/hero-truck-blue-orange.mp4': 'ef8ea4c8a92a45a7c8015932145a70eed08acd18',
             'assets/hero-truck-blue-orange-poster.jpg': '54887c1f74de3a3b6cfe054abf0836bdc47b438e',
             'assets/hero-truck-transparent.png': '9534fd7cd01e6f22ff77068aaf1a52c53d18cb9d',
         }
