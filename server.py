@@ -357,6 +357,7 @@ def handler_for(app):
                     return
             # Explicit static allowlist prevents database/source file downloads.
             files = {'/': 'index.html', '/index.html': 'index.html',
+                     '/about/': 'about/index.html', '/about/index.html': 'about/index.html',
                      '/verification/': 'verification/index.html',
                      '/verification/index.html': 'verification/index.html',
                      '/assets/verification.css': 'assets/verification.css',
@@ -383,6 +384,11 @@ def handler_for(app):
             if path in ('/sign-in', '/login', '/login/'):
                 self.send_response(308)
                 self.send_header('Location', '/sign-in/')
+                self.end_headers()
+                return
+            if path == '/about':
+                self.send_response(308)
+                self.send_header('Location', '/about/')
                 self.end_headers()
                 return
             if path == '/verification':
