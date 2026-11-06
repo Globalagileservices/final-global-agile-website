@@ -3,6 +3,7 @@
 All operations use the local database. No original-site data or payment
 credentials are imported. Payment execution remains disconnected.
 """
+from policy_acceptance import current_policy, receipt_pdf, CONSENT
 import base64
 import binascii
 import hashlib
@@ -168,6 +169,18 @@ class AdminBackend:
                 for column, definition in additions:
                     if column not in columns:
                         db.execute('ALTER TABLE '+table+' ADD COLUMN '+column+' '+definition)
+            db.executescript('''
+              CREATE TABLE IF NOT EXISTS invoice_consent_tokens (
+                token_hash TEXT PRIMARY KEY, invoice_id TEXT NOT NULL, snapshot TEXT NOT NULL,
+                policy_version TEXT NOT NULL, policy_hash TEXT NOT NULL, policy_text TEXT NOT NULL,
+                expires_at INTEGER NOT NULL);
+              CREATE TABLE IF NOT EXISTS invoice_acceptances (
+                id TEXT PRIMARY KEY, token_hash TEXT NOT NULL UNIQUE, invoice_id TEXT NOT NULL,
+                invoice_number TEXT NOT NULL, policy_version TEXT NOT NULL, policy_hash TEXT NOT NULL,
+                policy_text TEXT NOT NULL, consent_text TEXT NOT NULL, accepted_at TEXT NOT NULL,
+                checkout_url TEXT NOT NULL);
+              CREATE INDEX IF NOT EXISTS invoice_acceptance_invoice ON invoice_acceptances(invoice_id,accepted_at);
+            ''')
             db.execute('CREATE TABLE IF NOT EXISTS invoice_lookup_limits (client TEXT PRIMARY KEY, window_start INTEGER NOT NULL, attempts INTEGER NOT NULL)')
 
     def admin_actor(self, token):
@@ -240,6 +253,8 @@ class AdminBackend:
             return self.admin_crm(actor, method, identity, query, data)
         if resource == 'customers':
             return self.admin_customers(actor, method, data)
+        if resource == 'invoice-acceptances' and method == 'GET':
+            return self.admin_acceptances(actor, identity, query)
         if resource in ('invoices', 'billing-carriers'):
             return self.admin_billing(actor, method, resource, identity, query, data)
         if resource == 'users':
@@ -439,13 +454,54 @@ class AdminBackend:
         except AdminError:
             raise AdminError(404, 'Invoice not found. Please check your invoice number.')
         with self.connect() as db:
-            matches = [r for r in rows(db, "SELECT invoice_number,balance_cents,currency,checkout_url,due_date,status FROM admin_invoices WHERE checkout_url<>''")
+            matches = [r for r in rows(db, "SELECT id,invoice_number,balance_cents,currency,checkout_url,due_date,status FROM admin_invoices WHERE checkout_url<>''")
                        if re.sub(r'\s+', '', r['invoice_number'].lstrip('#')).upper() == number]
         if len(matches) != 1 or matches[0]['status'] == 'paid':
             raise AdminError(404, 'Invoice not found. Please check your invoice number or contact our team.')
         row = matches[0]
+        policy = current_policy(); token = secrets.token_urlsafe(32)
+        with self.connect() as db:
+            db.execute('DELETE FROM invoice_consent_tokens WHERE expires_at<?', (now,))
+            db.execute('INSERT INTO invoice_consent_tokens VALUES (?,?,?,?,?,?,?)',
+                (hashlib.sha256(token.encode()).hexdigest(), row['id'], json.dumps(row, sort_keys=True),
+                 policy['version'], policy['hash'], policy['text'], now+900))
         return {'invoiceNumber': row['invoice_number'], 'amountCents': row['balance_cents'], 'currency': row['currency'],
-                'dueDate': row['due_date'], 'checkoutUrl': goflex_url(row['checkout_url'])}
+                'dueDate': row['due_date'], 'acceptanceToken': token, 'policyVersion': policy['version']}
+
+    def accept_invoice_policy(self, data):
+        if data.get('accepted') is not True:
+            raise AdminError(400, 'Accept the No Refund Policy to continue.')
+        token = text(data, 'acceptanceToken', 128, True)
+        digest = hashlib.sha256(token.encode()).hexdigest()
+        with self.connect() as db:
+            db.execute('BEGIN IMMEDIATE')
+            pending = next(iter(rows(db, 'SELECT * FROM invoice_consent_tokens WHERE token_hash=?', (digest,))), None)
+            if not pending or pending['expires_at'] <= int(time.time()):
+                raise AdminError(409, 'This invoice session expired. Fetch the invoice again.')
+            row = next(iter(rows(db, 'SELECT id,invoice_number,balance_cents,currency,checkout_url,due_date,status FROM admin_invoices WHERE id=?', (pending['invoice_id'],))), None)
+            policy = current_policy()
+            if not row or row['status']=='paid' or json.dumps(row, sort_keys=True)!=pending['snapshot'] or policy['hash']!=pending['policy_hash']:
+                raise AdminError(409, 'The invoice or policy changed. Fetch the invoice again.')
+            record = next(iter(rows(db, 'SELECT * FROM invoice_acceptances WHERE token_hash=?', (digest,))), None)
+            if not record:
+                identity = secrets.token_hex(16)
+                db.execute('INSERT INTO invoice_acceptances VALUES (?,?,?,?,?,?,?,?,?,?)',
+                    (identity, digest, row['id'], row['invoice_number'], pending['policy_version'],
+                     pending['policy_hash'], pending['policy_text'], CONSENT, stamp(), goflex_url(row['checkout_url'])))
+                record = one(db, 'SELECT * FROM invoice_acceptances WHERE id=?', (identity,))
+        return {'acceptanceId': record['id'], 'acceptedAt': record['accepted_at'], 'checkoutUrl': record['checkout_url']}
+
+    def admin_acceptances(self, actor, identity, query):
+        required(actor, 'invoice_payments.read')
+        with self.connect() as db:
+            if identity:
+                record = one(db, 'SELECT * FROM invoice_acceptances WHERE id=?', (identity,))
+                if not record: raise AdminError(404, 'Acceptance record not found.')
+                content = receipt_pdf(record)
+                return {'_download': {'content': content, 'size_bytes': len(content), 'mime_type': 'application/pdf',
+                                      'file_name': 'policy-acceptance-'+record['id']+'.pdf'}}
+            identity = text(query, 'invoiceId', 64, True)
+            return {'acceptances': rows(db, 'SELECT id,invoice_number,policy_version,accepted_at FROM invoice_acceptances WHERE invoice_id=? ORDER BY accepted_at DESC,id', (identity,))}
 
     def admin_billing(self, actor, method, resource, identity, query, data):
         required(actor,'invoice_payments.read' if method=='GET' else 'invoice_payments.update' if method=='PATCH' else 'invoice_payments.create')

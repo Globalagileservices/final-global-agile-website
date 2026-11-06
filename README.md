@@ -96,3 +96,11 @@ node tests/workflow-scroll.cjs
 
 These tests exercise the real HTTP handlers and database with a mocked lookup and mailbox: signup, password hashing, email codes, sessions and migration, plus load/POD ownership, private downloads, revenue rounding, verification/shortlist, CRM exports, invoice validation, disconnected payments, staff invitation replay/expiry, permission policies, bans and inquiry workflows. They do not create live accounts or send real emails. Live Google Script and SMTP delivery still need checks on the device/network running the preview.
 
+
+### Invoice policy acceptance receipts
+
+Public invoice lookup returns an opaque 15-minute session, not the checkout URL. The Pay Invoice action requires explicit checkbox consent and saves it through `/api/invoices/accept-policy` before redirecting to GoFlex. Changes to the invoice or policy require a fresh lookup. Retrying the same session does not duplicate the acceptance.
+
+Admin → Payments → invoice details → **View acceptance records / PDF** lists receipts and downloads an authenticated PDF. Each receipt includes “Accepted via checkbox”, the invoice number, a content-based policy version, server UTC timestamp, unique acceptance ID, policy hash and archived policy text. No initials, signature or account are generated. Records do not verify identity or confirm payment. PDFs are generated from stored snapshots, using Python’s standard library.
+
+Records are in `invoice_acceptances` in the configured SQLite database (`.gas-data/gas.sqlite3` by default, or `GAS_DATABASE_PATH`). Back up and retain that database on persistent storage; restarting preserves records, but losing or resetting the database loses them. No historical acceptance is invented for earlier checkouts.

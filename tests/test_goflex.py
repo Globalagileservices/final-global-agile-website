@@ -27,8 +27,8 @@ class GoFlexTests(unittest.TestCase):
             self.assertEqual(db.execute("SELECT count(*) FROM accounts WHERE email='billing@example.com'").fetchone()[0],0)
         status,body,_headers=self.http_request('/api/invoices/lookup',{'invoiceNumber':' #inv-123 '})
         self.assertEqual(status,200);data=json.loads(body)
-        self.assertEqual(set(data),{'invoiceNumber','amountCents','currency','checkoutUrl','dueDate'})
-        self.assertEqual(data['checkoutUrl'],self.url);self.assertEqual(data['amountCents'],2500)
+        self.assertEqual(set(data),{'invoiceNumber','amountCents','currency','acceptanceToken','policyVersion','dueDate'})
+        self.assertNotIn('checkoutUrl',data);self.assertEqual(data['amountCents'],2500)
         self.assertEqual(self.api('invoices')['invoices'][0]['status'],'unpaid')
     def test_customer_validation_and_case_insensitive_duplicate(self):
         self.rejects(400,lambda:self.api('customers',{'email':'x@example.com'}))
@@ -51,7 +51,7 @@ class GoFlexTests(unittest.TestCase):
         self.api('invoices/'+identity,{'balanceCents':4000},'PATCH')
         restarted=server.Application(self.app.database)
         found=restarted.lookup_invoice({'invoiceNumber':'INV-123'},'new-client')
-        self.assertEqual(found['checkoutUrl'],self.url);self.assertEqual(found['amountCents'],4000)
+        self.assertTrue(found['acceptanceToken']);self.assertEqual(found['amountCents'],4000)
         self.api('invoices/'+identity,{'checkoutUrl':''},'PATCH')
         with self.assertRaises(AdminError) as err:restarted.lookup_invoice({'invoiceNumber':'INV-123'},'new-client')
         self.assertEqual(err.exception.status,404)
@@ -81,3 +81,53 @@ class GoFlexTests(unittest.TestCase):
         row=self.api('invoices')['invoices'][0]
         self.assertEqual(row['id'],identity);self.assertEqual(row['checkout_url'],'')
         self.assertEqual(len(self.api('customers')['customers']),1)
+
+    def test_acceptance_persists_is_idempotent_and_pdf_is_admin_only(self):
+        identity=self.invoice()
+        found=self.app.lookup_invoice({'invoiceNumber':'INV-123'},'acceptance-test')
+        self.assertNotIn('checkoutUrl',found)
+        data={'acceptanceToken':found['acceptanceToken'],'accepted':True}
+        status,body,_=self.http_request('/api/invoices/accept-policy',data)
+        self.assertEqual(status,201);saved=json.loads(body)
+        self.assertEqual(saved['checkoutUrl'],self.url)
+        restarted=server.Application(self.app.database)
+        self.assertEqual(restarted.accept_invoice_policy(data),saved)
+        records=self.api('invoice-acceptances',query={'invoiceId':identity})['acceptances']
+        self.assertEqual(len(records),1)
+        self.assertEqual(records[0]['policy_version'],found['policyVersion'])
+        path='/api/admin/invoice-acceptances/'+saved['acceptanceId']
+        self.assertEqual(self.http_request(path)[0],401)
+        self.assertEqual(self.http_request(path,token=self.employee)[0],403)
+        status,pdf,headers=self.http_request(path,token=self.admin)
+        self.assertEqual(status,200);self.assertEqual(headers['Content-Type'],'application/pdf')
+        self.assertIn(b'Accepted via checkbox',pdf);self.assertIn(b'INV-123',pdf)
+        self.assertIn(saved['acceptedAt'].encode(),pdf)
+        self.assertIn(b'no-store',headers['Cache-Control'].encode())
+        with self.app.connect() as db:
+            self.assertEqual(db.execute('SELECT status FROM admin_invoices WHERE id=?',(identity,)).fetchone()[0],'unpaid')
+            archived=db.execute('SELECT policy_hash,policy_text FROM invoice_acceptances').fetchone()
+            import hashlib
+            self.assertEqual(hashlib.sha256(archived[1].encode()).hexdigest(),archived[0])
+        self.api('invoices/'+identity,{'invoiceNumber':'INV-CHANGED'},'PATCH')
+        self.assertEqual(self.http_request(path,token=self.admin)[1],pdf)
+
+    def test_acceptance_rejects_missing_false_forged_and_expired_tokens(self):
+        self.invoice();found=self.app.lookup_invoice({'invoiceNumber':'INV-123'},'validation')
+        data={'acceptanceToken':found['acceptanceToken']}
+        for value in [False,'true',1,None]:
+            self.rejects(400,lambda:self.app.accept_invoice_policy(data|{'accepted':value}))
+        self.rejects(409,lambda:self.app.accept_invoice_policy({'acceptanceToken':'forged','accepted':True}))
+        with self.app.connect() as db:db.execute('UPDATE invoice_consent_tokens SET expires_at=0')
+        self.rejects(409,lambda:self.app.accept_invoice_policy(data|{'accepted':True}))
+        self.assertEqual(self.http_request('/api/invoices/accept-policy',data|{'accepted':True},origin='https://evil.example')[0],403)
+        with self.app.connect() as db:self.assertEqual(db.execute('SELECT count(*) FROM invoice_acceptances').fetchone()[0],0)
+
+    def test_acceptance_rejects_invoice_or_policy_changes(self):
+        from unittest.mock import patch
+        from policy_acceptance import current_policy
+        identity=self.invoice();found=self.app.lookup_invoice({'invoiceNumber':'INV-123'},'changes')
+        data={'acceptanceToken':found['acceptanceToken'],'accepted':True}
+        with patch('admin_backend.current_policy',return_value=current_policy()|{'hash':'changed'}):
+            self.rejects(409,lambda:self.app.accept_invoice_policy(data))
+        self.api('invoices/'+identity,{'balanceCents':3000},'PATCH')
+        self.rejects(409,lambda:self.app.accept_invoice_policy(data))
