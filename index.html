@@ -46,7 +46,7 @@
 .scene video{z-index:2;clip-path:url("#footage-clip");filter:url("#hero-white-key");object-fit:fill}
 </style>
 <link rel="stylesheet" href="/assets/workflow.css">
-<link rel="stylesheet" href="/assets/carrier-intake.css"><script src="/assets/carrier-intake.js" defer></script></head>
+<link rel="stylesheet" href="/assets/carrier-intake.css"><script src="/assets/carrier-intake.js" defer></script><link rel="stylesheet" href="/assets/pay-invoice.css"><script src="/assets/pay-invoice.js" defer></script></head>
 <body>
 <main class="track" id="track"><nav class="nav"><a class="brand" href="#">GaS</a><div class="nav-right"><a href="#content">→ Explore</a><a class="follow" href="#about">Get in touch</a><a class="sign-in-link" href="/sign-in/">Sign in</a><button class="dispatch-toggle" type="button" data-dispatch-menu aria-haspopup="dialog" aria-controls="dispatch-menu" aria-expanded="false"><span>Get dispatched</span><span class="dispatch-plus" aria-hidden="true">+</span></button></div></nav>
 <section class="scene" id="scene" aria-label="Freight handling animation and services"><video id="handling" muted playsinline preload="auto" poster="/assets/hero-truck-blue-orange-poster.jpg"><source id="source" src="/assets/hero-truck-blue-orange.mp4" type="video/mp4"></video><svg id="truck-overlay" class="hero-sequence" viewBox="0 0 1920 1080" role="img" aria-label="Forklift lifts an orange container, loads the blue truck, then the truck drives" xmlns="http://www.w3.org/2000/svg">
@@ -163,8 +163,9 @@
 <li><a href="#fees" style="--i:1"><small>02</small><strong>Fees</strong></a></li>
 <li><a href="#about" style="--i:2"><small>03</small><strong>Get in touch</strong></a></li>
 <li><a href="#faq" style="--i:3"><small>04</small><strong>FAQs</strong></a></li>
+
 </ul></nav>
-<div class="sm-menu-actions"><a href="/verification/">Start carrier verification <span aria-hidden="true">↗</span></a><a href="/request-service/">Service inquiry <span aria-hidden="true">↗</span></a></div>
+<div class="sm-menu-actions"><a href="/verification/">Start carrier verification <span aria-hidden="true">↗</span></a><a href="/request-service/">Service inquiry <span aria-hidden="true">↗</span></a><a href="#pay-invoice" data-pay-invoice>Pay Invoice <span aria-hidden="true">↗</span></a></div>
 </div></dialog>
 
 <script>
@@ -202,6 +203,6 @@ dialog.addEventListener('click',event=>{if(!panel.contains(event.target))closeMe
 dialog.querySelectorAll('a').forEach(link=>link.addEventListener('click',closeMenu));
 })();
 </script>
-</body></html>
+<dialog id="pay-invoice-dialog" aria-labelledby="pay-invoice-title"><header><div><p class="pi-eyebrow">NO ACCOUNT NEEDED</p><h2 id="pay-invoice-title">PAY YOUR INVOICE</h2></div><button type="button" data-pi-close aria-label="Close invoice lookup">×</button></header><div class="pi-body"><p>Enter the invoice number shared by our team.</p><form id="pay-invoice-form"><label for="pay-invoice-number">Invoice number</label><input id="pay-invoice-number" name="invoiceNumber" required maxlength="120" autocomplete="off" placeholder="Enter your invoice number"><button type="submit" class="pi-button">Fetch Invoice →</button></form><p id="pay-invoice-error" role="alert" hidden></p><div id="pay-invoice-result" aria-live="polite"></div></div></dialog></body></html>
 
 

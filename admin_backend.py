@@ -11,7 +11,7 @@ import re
 import secrets
 import time
 from datetime import datetime, timezone
-from urllib.parse import quote
+from urllib.parse import quote, urlsplit
 from auth_support import EmailUnavailable, check_password, hash_password
 
 
@@ -67,6 +67,27 @@ def email_value(data, key='email'):
     if not re.fullmatch(r'[^\s@]+@[^\s@]+\.[^\s@]+', email):
         raise AdminError(400, 'Enter a valid email address.')
     return email
+
+
+def invoice_number(value):
+    number = re.sub(r'\s+', '', value.strip().removeprefix('#')).upper()
+    if not re.fullmatch(r'[A-Z0-9][A-Z0-9._-]{0,119}', number):
+        raise AdminError(400, 'Enter a valid invoice number using letters, numbers, dots, underscores or hyphens.')
+    return number
+
+
+def goflex_url(value):
+    if not value:
+        return ''
+    try:
+        url = urlsplit(value)
+        valid = (url.scheme == 'https' and url.netloc == 'app.trygoflex.com' and not url.query and not url.fragment
+                 and re.fullmatch(r'/invoice/checkout/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}/?', url.path))
+    except ValueError:
+        valid = False
+    if not valid:
+        raise AdminError(400, 'Use a valid HTTPS GoFlex invoice checkout link without query parameters.')
+    return 'https://app.trygoflex.com'+url.path.rstrip('/').lower()
 
 
 def stamp():
@@ -139,6 +160,15 @@ class AdminBackend:
                 account_type TEXT NOT NULL, permissions TEXT NOT NULL, expires_at INTEGER NOT NULL,
                 created_at TEXT NOT NULL);
             ''')
+            for table, additions in {
+                'billing_carriers': [('contact_name', "TEXT NOT NULL DEFAULT ''"), ('company_name', "TEXT NOT NULL DEFAULT ''")],
+                'admin_invoices': [('checkout_url', "TEXT NOT NULL DEFAULT ''"), ('due_date', "TEXT NOT NULL DEFAULT ''")]
+            }.items():
+                columns = {row[1] for row in db.execute('PRAGMA table_info('+table+')')}
+                for column, definition in additions:
+                    if column not in columns:
+                        db.execute('ALTER TABLE '+table+' ADD COLUMN '+column+' '+definition)
+            db.execute('CREATE TABLE IF NOT EXISTS invoice_lookup_limits (client TEXT PRIMARY KEY, window_start INTEGER NOT NULL, attempts INTEGER NOT NULL)')
 
     def admin_actor(self, token):
         if not token or len(token) > 128:
@@ -208,6 +238,8 @@ class AdminBackend:
             return {'items': [self.verification_item(r) for r in records if r['result'] and json.loads(r['result']).get('status') == 'verified']}
         if resource == 'leads':
             return self.admin_crm(actor, method, identity, query, data)
+        if resource == 'customers':
+            return self.admin_customers(actor, method, data)
         if resource in ('invoices', 'billing-carriers'):
             return self.admin_billing(actor, method, resource, identity, query, data)
         if resource == 'users':
@@ -362,12 +394,65 @@ class AdminBackend:
                 db.execute('UPDATE admin_leads SET status=?,notes=?,motus_follow_up=?,fmcsa_follow_up=?,updated_at=? WHERE id=?',(status,text(data,'notes',2000) if 'notes' in data else lead['notes'],data.get('motusFollowUp',lead['motus_follow_up']),data.get('fmcsaFollowUp',lead['fmcsa_follow_up']),stamp(),identity));return {'ok':True}
         raise AdminError(405,'Unsupported CRM action.')
 
+    def admin_customers(self, actor, method, data):
+        permission = 'service_requests.read' if method == 'GET' else 'service_requests.update'
+        billing_permission = 'invoice_payments.read' if method == 'GET' else 'invoice_payments.create'
+        if permission not in actor['permissions'] and billing_permission not in actor['permissions']:
+            raise AdminError(403, 'Customer access is required.')
+        with self.connect() as db:
+            if method == 'GET':
+                return {'customers': rows(db, 'SELECT * FROM billing_carriers ORDER BY name')}
+            if method != 'POST':
+                raise AdminError(405, 'Unsupported customer action.')
+            contact = text(data, 'contactName', 120)
+            company = text(data, 'companyName', 160)
+            if not contact and not company:
+                raise AdminError(400, 'Enter a customer name or company name.')
+            email = email_value(data)
+            db.execute('BEGIN IMMEDIATE')
+            if rows(db, 'SELECT id FROM billing_carriers WHERE lower(email)=?', (email,)):
+                raise AdminError(409, 'A customer with this email already exists. Select the existing customer.')
+            identity = secrets.token_hex(16)
+            db.execute('INSERT INTO billing_carriers (id,name,email,address,contact_name,company_name) VALUES (?,?,?,?,?,?)',
+                       (identity,company or contact,email,'',contact,company))
+            return {'id': identity}
+
+    def lookup_invoice(self, data, address):
+        # Shared SQLite limit survives restarts and applies across server threads.
+        now = int(time.time()); client = hashlib.sha256(address.encode()).hexdigest()
+        blocked = False
+        with self.connect() as db:
+            db.execute('BEGIN IMMEDIATE')
+            db.execute('DELETE FROM invoice_lookup_limits WHERE window_start<?', (now-60,))
+            previous = db.execute('SELECT window_start,attempts FROM invoice_lookup_limits WHERE client=?', (client,)).fetchone()
+            if previous and previous[0] > now-30 and previous[1] >= 5:
+                blocked = True
+            elif previous and previous[0] > now-30:
+                db.execute('UPDATE invoice_lookup_limits SET attempts=attempts+1 WHERE client=?', (client,))
+            else:
+                db.execute('INSERT OR REPLACE INTO invoice_lookup_limits VALUES (?,?,1)', (client,now))
+        if blocked:
+            raise AdminError(429, 'Too many attempts. Please wait 30 seconds and try again.')
+        raw = text(data, 'invoiceNumber', 120, True)
+        try:
+            number = invoice_number(raw)
+        except AdminError:
+            raise AdminError(404, 'Invoice not found. Please check your invoice number.')
+        with self.connect() as db:
+            matches = [r for r in rows(db, "SELECT invoice_number,balance_cents,currency,checkout_url,due_date,status FROM admin_invoices WHERE checkout_url<>''")
+                       if re.sub(r'\s+', '', r['invoice_number'].lstrip('#')).upper() == number]
+        if len(matches) != 1 or matches[0]['status'] == 'paid':
+            raise AdminError(404, 'Invoice not found. Please check your invoice number or contact our team.')
+        row = matches[0]
+        return {'invoiceNumber': row['invoice_number'], 'amountCents': row['balance_cents'], 'currency': row['currency'],
+                'dueDate': row['due_date'], 'checkoutUrl': goflex_url(row['checkout_url'])}
+
     def admin_billing(self, actor, method, resource, identity, query, data):
         required(actor,'invoice_payments.read' if method=='GET' else 'invoice_payments.update' if method=='PATCH' else 'invoice_payments.create')
         with self.connect() as db:
             if resource=='billing-carriers' and method=='POST':
                 carrier_id=secrets.token_hex(16)
-                db.execute('INSERT INTO billing_carriers VALUES (?,?,?,?)',(carrier_id,text(data,'name',160,True),email_value(data),text(data,'address',300,True)))
+                db.execute('INSERT INTO billing_carriers (id,name,email,address) VALUES (?,?,?,?)',(carrier_id,text(data,'name',160,True),email_value(data),text(data,'address',300,True)))
                 return {'id':carrier_id}
             if method=='GET':
                 status=query.get('status','all')
@@ -375,24 +460,35 @@ class AdminBackend:
                 invoices=rows(db,'SELECT * FROM admin_invoices'+(' WHERE status=?' if status!='all' else '')+' ORDER BY created_at DESC', (status,) if status!='all' else ())
                 for invoice in invoices: invoice['attempts']=rows(db,'SELECT * FROM payment_attempts WHERE invoice_id=? ORDER BY created_at DESC',(invoice['id'],))
                 return {'invoices':invoices,'carriers':self.carrier_choices(db),'savedCarriers':rows(db,'SELECT * FROM billing_carriers ORDER BY name'), 'providerConnected':False}
-            if set(data)-{'carrierId','savedCarrierId','invoiceNumber','balanceCents'}:
+            if set(data)-{'carrierId','savedCarrierId','invoiceNumber','balanceCents','checkoutUrl','dueDate'}:
                 raise AdminError(400,'Invoice status and payment confirmation cannot be edited manually.')
             if method in ('POST','PATCH'):
+                db.execute('BEGIN IMMEDIATE')
                 old=one(db,'SELECT * FROM admin_invoices WHERE id=?',(identity,)) if method=='PATCH' else None
                 if old and old['status']!='unpaid': raise AdminError(409,'Only unpaid invoices can be edited.')
                 carrier=text(data,'carrierId',100) if 'carrierId' in data or not old else old['carrier_id']
                 saved=text(data,'savedCarrierId',100) if 'savedCarrierId' in data or not old else old['saved_carrier_id']
                 if bool(carrier)==bool(saved): raise AdminError(400,'Choose exactly one registered or saved carrier.')
                 name=one(db,"SELECT business_name AS name FROM accounts WHERE id=? AND role='carrier'",(carrier,))['name'] if carrier else one(db,'SELECT name FROM billing_carriers WHERE id=?',(saved,))['name']
-                number=' '.join(text(data,'invoiceNumber',120,True).upper().split()) if 'invoiceNumber' in data or not old else old['invoice_number']
+                number=invoice_number(text(data,'invoiceNumber',120,True)) if 'invoiceNumber' in data or not old else old['invoice_number']
                 balance=amount(data,'balanceCents') if 'balanceCents' in data or not old else old['balance_cents']
-                if rows(db,'SELECT id FROM admin_invoices WHERE invoice_number=? AND id<>?',(number,identity)):
-                    raise AdminError(409,'This invoice number already exists.')
+                checkout = goflex_url(text(data,'checkoutUrl',500)) if 'checkoutUrl' in data else (old['checkout_url'] if old else '')
+                due = text(data,'dueDate',10) if 'dueDate' in data else (old['due_date'] if old else '')
+                if due:
+                    try:
+                        if datetime.strptime(due, '%Y-%m-%d').strftime('%Y-%m-%d') != due: raise ValueError()
+                    except ValueError:
+                        raise AdminError(400, 'Use a valid due date in YYYY-MM-DD format.')
+                for existing in rows(db, 'SELECT id,invoice_number,checkout_url FROM admin_invoices WHERE id<>?', (identity,)):
+                    if re.sub(r'\s+', '', existing['invoice_number'].lstrip('#')).upper() == number:
+                        raise AdminError(409, 'This invoice number already exists.')
+                    if checkout and existing['checkout_url'] == checkout:
+                        raise AdminError(409, 'This GoFlex checkout link is already saved.')
                 if old:
-                    db.execute('UPDATE admin_invoices SET carrier_id=?,saved_carrier_id=?,carrier_name=?,invoice_number=?,balance_cents=?,updated_at=? WHERE id=?',(carrier or None,saved or None,name,number,balance,stamp(),identity))
+                    db.execute('UPDATE admin_invoices SET carrier_id=?,saved_carrier_id=?,carrier_name=?,invoice_number=?,balance_cents=?,updated_at=?,checkout_url=?,due_date=? WHERE id=?',(carrier or None,saved or None,name,number,balance,stamp(),checkout,due,identity))
                 else:
                     identity,now=secrets.token_hex(16),stamp()
-                    db.execute('INSERT INTO admin_invoices (id,carrier_id,saved_carrier_id,carrier_name,invoice_number,balance_cents,created_at,updated_at,created_by) VALUES (?,?,?,?,?,?,?,?,?)',(identity,carrier or None,saved or None,name,number,balance,now,now,actor['id']))
+                    db.execute('INSERT INTO admin_invoices (id,carrier_id,saved_carrier_id,carrier_name,invoice_number,balance_cents,created_at,updated_at,created_by,checkout_url,due_date) VALUES (?,?,?,?,?,?,?,?,?,?,?)',(identity,carrier or None,saved or None,name,number,balance,now,now,actor['id'],checkout,due))
                 return {'id':identity}
         raise AdminError(405,'Unsupported billing action.')
 

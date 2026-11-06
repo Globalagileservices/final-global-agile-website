@@ -378,6 +378,8 @@ def handler_for(app):
                      '/assets/workflow.css': 'assets/workflow.css',
                      '/assets/carrier-intake.css': 'assets/carrier-intake.css',
                      '/assets/carrier-intake.js': 'assets/carrier-intake.js',
+                     '/assets/pay-invoice.js': 'assets/pay-invoice.js',
+                     '/assets/pay-invoice.css': 'assets/pay-invoice.css',
                      '/assets/workflow.js': 'assets/workflow.js',
                      '/assets/hero-truck-blue-orange.mp4': 'assets/hero-truck-blue-orange.mp4',
                      '/assets/hero-truck-blue-orange-poster.jpg': 'assets/hero-truck-blue-orange-poster.jpg'}
@@ -482,7 +484,7 @@ def handler_for(app):
             if self.command!='POST':raise ApiError(405,'Method not allowed.')
             if self.path not in ('/api/carrier/verify', '/api/carrier/accounts',
                                  '/api/carrier/confirm-email', '/api/carrier/resend-code',
-                                 '/api/auth/login', '/api/auth/logout', '/api/service-inquiries','/api/staff/accept'):
+                                 '/api/auth/login', '/api/auth/logout', '/api/service-inquiries','/api/staff/accept','/api/invoices/lookup'):
                 raise ApiError(404, 'Endpoint not found.')
             # Compare against configured origin, or the exact local server address.
             host = self.headers.get('Host', '')
@@ -501,6 +503,8 @@ def handler_for(app):
                     raise ValueError()
             except (ValueError, UnicodeError):
                 raise ApiError(400, 'Invalid form data.') from None
+            if self.path=='/api/invoices/lookup':
+                self.send_json(200,app.lookup_invoice(data,self.client_address[0]));return
             app.throttle(self.client_address[0], self.path)
             if self.path=='/api/service-inquiries':
                 self.send_json(201,app.submit_inquiry(data));return
