@@ -357,6 +357,7 @@ def handler_for(app):
                     return
             # Explicit static allowlist prevents database/source file downloads.
             files = {'/': 'index.html', '/index.html': 'index.html',
+                     '/no-refund-policy/': 'no-refund-policy/index.html', '/no-refund-policy/index.html': 'no-refund-policy/index.html',
                      '/faq/': 'faq/index.html', '/faq/index.html': 'faq/index.html',
                      '/about/': 'about/index.html', '/about/index.html': 'about/index.html',
                      '/verification/': 'verification/index.html',
@@ -389,7 +390,7 @@ def handler_for(app):
                 self.send_header('Location', '/sign-in/')
                 self.end_headers()
                 return
-            if path in ('/about', '/faq'):
+            if path in ('/about', '/faq', '/no-refund-policy'):
                 self.send_response(308)
                 self.send_header('Location', path + '/')
                 self.end_headers()
