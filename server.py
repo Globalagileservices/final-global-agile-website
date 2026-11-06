@@ -5,6 +5,7 @@ Run python server.py. No third-party packages or live-site writes are required.
 import argparse
 import hashlib
 import hmac
+import ipaddress
 import json
 import os
 import re
@@ -23,6 +24,30 @@ from auth_support import (EmailUnavailable, check_password, code_digest,
                           hash_password, send_verification_code, send_text_email)
 from admin_backend import AdminBackend, AdminError
 from configure_email import GMAIL_SENDER
+
+def acceptance_client_ip(peer, headers):
+    """Ignore forwarded addresses unless the immediate proxy is explicitly trusted."""
+    try:
+        remote = ipaddress.ip_address(peer)
+        networks = [ipaddress.ip_network(value.strip()) for value in os.environ.get('GAS_TRUSTED_PROXY_CIDRS', '').split(',') if value.strip()]
+        if not any(remote in network for network in networks):
+            return str(remote)
+        header = os.environ.get('GAS_CLIENT_IP_HEADER', 'X-Forwarded-For')
+        if header.lower() not in ('x-forwarded-for', 'cf-connecting-ip'):
+            return str(remote)
+        raw = headers.get(header, '')
+        if not raw or len(raw) > 2048:
+            return str(remote)
+        chain = [ipaddress.ip_address(value.strip()) for value in raw.split(',')]
+        if header.lower() == 'cf-connecting-ip':
+            return str(chain[0]) if len(chain) == 1 else str(remote)
+        chain.append(remote)
+        while len(chain) > 1 and any(chain[-1] in network for network in networks):
+            chain.pop()
+        return str(chain[-1])
+    except ValueError:
+        return peer
+
 
 ROOT = Path(__file__).resolve().parent
 SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxq81FzoJ_F27hw4codLM8QKp2vTqm3vXKzU1rKEftZ5YHZZruMjuD48D4Df_b44BrCtg/exec'
@@ -509,7 +534,7 @@ def handler_for(app):
                 self.send_json(200,app.lookup_invoice(data,self.client_address[0]));return
             app.throttle(self.client_address[0], self.path)
             if self.path=='/api/invoices/accept-policy':
-                self.send_json(201,app.accept_invoice_policy(data));return
+                self.send_json(201,app.accept_invoice_policy(data,acceptance_client_ip(self.client_address[0],self.headers)));return
             if self.path=='/api/service-inquiries':
                 self.send_json(201,app.submit_inquiry(data));return
             if self.path=='/api/staff/accept':

@@ -7,6 +7,7 @@ from policy_acceptance import current_policy, receipt_pdf, CONSENT
 import base64
 import binascii
 import hashlib
+import ipaddress
 import json
 import re
 import secrets
@@ -181,6 +182,8 @@ class AdminBackend:
                 checkout_url TEXT NOT NULL);
               CREATE INDEX IF NOT EXISTS invoice_acceptance_invoice ON invoice_acceptances(invoice_id,accepted_at);
             ''')
+            if 'ip_address' not in {row[1] for row in db.execute('PRAGMA table_info(invoice_acceptances)')}:
+                db.execute("ALTER TABLE invoice_acceptances ADD COLUMN ip_address TEXT NOT NULL DEFAULT ''")
             db.execute('CREATE TABLE IF NOT EXISTS invoice_lookup_limits (client TEXT PRIMARY KEY, window_start INTEGER NOT NULL, attempts INTEGER NOT NULL)')
 
     def admin_actor(self, token):
@@ -468,7 +471,11 @@ class AdminBackend:
         return {'invoiceNumber': row['invoice_number'], 'amountCents': row['balance_cents'], 'currency': row['currency'],
                 'dueDate': row['due_date'], 'acceptanceToken': token, 'policyVersion': policy['version']}
 
-    def accept_invoice_policy(self, data):
+    def accept_invoice_policy(self, data, address=''):
+        try:
+            address = str(ipaddress.ip_address(address)) if address else ''
+        except ValueError:
+            raise AdminError(400, 'Invalid request address.')
         if data.get('accepted') is not True:
             raise AdminError(400, 'Accept the No Refund Policy to continue.')
         token = text(data, 'acceptanceToken', 128, True)
@@ -485,9 +492,9 @@ class AdminBackend:
             record = next(iter(rows(db, 'SELECT * FROM invoice_acceptances WHERE token_hash=?', (digest,))), None)
             if not record:
                 identity = secrets.token_hex(16)
-                db.execute('INSERT INTO invoice_acceptances VALUES (?,?,?,?,?,?,?,?,?,?)',
+                db.execute('INSERT INTO invoice_acceptances (id,token_hash,invoice_id,invoice_number,policy_version,policy_hash,policy_text,consent_text,accepted_at,checkout_url,ip_address) VALUES (?,?,?,?,?,?,?,?,?,?,?)',
                     (identity, digest, row['id'], row['invoice_number'], pending['policy_version'],
-                     pending['policy_hash'], pending['policy_text'], CONSENT, stamp(), goflex_url(row['checkout_url'])))
+                     pending['policy_hash'], pending['policy_text'], CONSENT, stamp(), goflex_url(row['checkout_url']), address))
                 record = one(db, 'SELECT * FROM invoice_acceptances WHERE id=?', (identity,))
         return {'acceptanceId': record['id'], 'acceptedAt': record['accepted_at'], 'checkoutUrl': record['checkout_url']}
 
@@ -495,13 +502,18 @@ class AdminBackend:
         required(actor, 'invoice_payments.read')
         with self.connect() as db:
             if identity:
-                record = one(db, 'SELECT * FROM invoice_acceptances WHERE id=?', (identity,))
-                if not record: raise AdminError(404, 'Acceptance record not found.')
+                if identity == 'latest':
+                    invoice_id = text(query, 'invoiceId', 64, True)
+                    record = one(db, 'SELECT * FROM invoice_acceptances WHERE invoice_id=? ORDER BY accepted_at DESC,rowid DESC LIMIT 1', (invoice_id,))
+                    addresses = rows(db, "SELECT ip_address FROM invoice_acceptances WHERE invoice_id=? AND ip_address<>'' GROUP BY ip_address ORDER BY MIN(rowid)", (invoice_id,))
+                    record['ip_addresses'] = [r['ip_address'] for r in addresses]
+                else:
+                    record = one(db, 'SELECT * FROM invoice_acceptances WHERE id=?', (identity,))
                 content = receipt_pdf(record)
                 return {'_download': {'content': content, 'size_bytes': len(content), 'mime_type': 'application/pdf',
                                       'file_name': 'policy-acceptance-'+record['id']+'.pdf'}}
             identity = text(query, 'invoiceId', 64, True)
-            return {'acceptances': rows(db, 'SELECT id,invoice_number,policy_version,accepted_at FROM invoice_acceptances WHERE invoice_id=? ORDER BY accepted_at DESC,id', (identity,))}
+            return {'acceptances': rows(db, 'SELECT id,invoice_number,policy_version,accepted_at,ip_address FROM invoice_acceptances WHERE invoice_id=? ORDER BY accepted_at DESC,rowid DESC', (identity,))}
 
     def admin_billing(self, actor, method, resource, identity, query, data):
         required(actor,'invoice_payments.read' if method=='GET' else 'invoice_payments.update' if method=='PATCH' else 'invoice_payments.create')

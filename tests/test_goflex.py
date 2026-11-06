@@ -131,3 +131,52 @@ class GoFlexTests(unittest.TestCase):
             self.rejects(409,lambda:self.app.accept_invoice_policy(data))
         self.api('invoices/'+identity,{'balanceCents':3000},'PATCH')
         self.rejects(409,lambda:self.app.accept_invoice_policy(data))
+
+    def test_latest_pdf_distinct_ips_and_unchanged_historical_receipt(self):
+        identity=self.invoice()
+        def accept(ip):
+            session=self.app.lookup_invoice({'invoiceNumber':'INV-123'},'ip-test')
+            return self.app.accept_invoice_policy({'accepted':True,'acceptanceToken':session['acceptanceToken']},ip)
+        first=accept('198.51.100.10')
+        original=self.api('invoice-acceptances/'+first['acceptanceId'])['_download']['content']
+        accept('198.51.100.10')
+        latest=accept('2001:db8::2')
+        saved=self.api('invoice-acceptances',query={'invoiceId':identity})['acceptances']
+        self.assertEqual(len(saved),3);self.assertEqual(saved[0]['id'],latest['acceptanceId'])
+        self.assertEqual(saved[0]['ip_address'],'2001:db8::2')
+        pdf=self.api('invoice-acceptances/latest',query={'invoiceId':identity})['_download']['content']
+        self.assertIn(latest['acceptedAt'].encode(),pdf)
+        self.assertIn(b'IP address 1: 198.51.100.10',pdf)
+        self.assertIn(b'IP address 2: 2001:db8::2',pdf)
+        self.assertNotIn(b'IP address 3:',pdf)
+        self.assertEqual(self.api('invoice-acceptances/'+first['acceptanceId'])['_download']['content'],original)
+        restarted=server.Application(self.app.database)
+        records=restarted.admin_request('GET','/api/admin/invoice-acceptances',{'invoiceId':identity},{},self.admin,'')['acceptances']
+        self.assertEqual(records[0]['ip_address'],'2001:db8::2')
+        self.rejects(404,lambda:self.api('invoice-acceptances/latest',query={'invoiceId':'missing'}))
+
+    def test_http_ip_capture_ignores_spoofed_json(self):
+        self.invoice();found=self.app.lookup_invoice({'invoiceNumber':'INV-123'},'http-ip')
+        status,body,_=self.http_request('/api/invoices/accept-policy',{'acceptanceToken':found['acceptanceToken'],'accepted':True,'ipAddress':'203.0.113.99'})
+        self.assertEqual(status,201)
+        with self.app.connect() as db:
+            self.assertEqual(db.execute('SELECT ip_address FROM invoice_acceptances WHERE id=?',(json.loads(body)['acceptanceId'],)).fetchone()[0],'127.0.0.1')
+
+    def test_legacy_acceptances_migration_does_not_invent_ip(self):
+        self.invoice();found=self.app.lookup_invoice({'invoiceNumber':'INV-123'},'old-ip')
+        self.app.accept_invoice_policy({'acceptanceToken':found['acceptanceToken'],'accepted':True},'198.51.100.1')
+        with self.app.connect() as db:db.execute('ALTER TABLE invoice_acceptances DROP COLUMN ip_address')
+        server.Application(self.app.database)
+        with self.app.connect() as db:self.assertEqual(db.execute('SELECT ip_address FROM invoice_acceptances').fetchone()[0],'')
+
+    def test_trusted_proxy_ip_resolution(self):
+        from unittest.mock import patch
+        import os
+        with patch.dict(os.environ,{'GAS_TRUSTED_PROXY_CIDRS':'','GAS_CLIENT_IP_HEADER':'X-Forwarded-For'}):
+            self.assertEqual(server.acceptance_client_ip('127.0.0.1',{'X-Forwarded-For':'198.51.100.2'}),'127.0.0.1')
+        with patch.dict(os.environ,{'GAS_TRUSTED_PROXY_CIDRS':'127.0.0.0/8,10.0.0.0/8','GAS_CLIENT_IP_HEADER':'X-Forwarded-For'}):
+            self.assertEqual(server.acceptance_client_ip('127.0.0.1',{'X-Forwarded-For':'203.0.113.99, 198.51.100.2, 10.0.0.1'}),'198.51.100.2')
+            self.assertEqual(server.acceptance_client_ip('127.0.0.1',{'X-Forwarded-For':'not-an-ip'}),'127.0.0.1')
+            self.assertEqual(server.acceptance_client_ip('192.0.2.1',{'X-Forwarded-For':'198.51.100.2'}),'192.0.2.1')
+        with patch.dict(os.environ,{'GAS_TRUSTED_PROXY_CIDRS':'127.0.0.0/8','GAS_CLIENT_IP_HEADER':'CF-Connecting-IP'}):
+            self.assertEqual(server.acceptance_client_ip('127.0.0.1',{'CF-Connecting-IP':'2001:db8::1'}),'2001:db8::1')
