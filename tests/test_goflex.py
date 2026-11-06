@@ -86,7 +86,7 @@ class GoFlexTests(unittest.TestCase):
         identity=self.invoice()
         found=self.app.lookup_invoice({'invoiceNumber':'INV-123'},'acceptance-test')
         self.assertNotIn('checkoutUrl',found)
-        data={'acceptanceToken':found['acceptanceToken'],'accepted':True}
+        data={'acceptanceToken':found['acceptanceToken'],'accepted':True,'firstName':'Fahad','lastName':'Ghauri'}
         status,body,_=self.http_request('/api/invoices/accept-policy',data)
         self.assertEqual(status,201);saved=json.loads(body)
         self.assertEqual(saved['checkoutUrl'],self.url)
@@ -116,17 +116,17 @@ class GoFlexTests(unittest.TestCase):
         data={'acceptanceToken':found['acceptanceToken']}
         for value in [False,'true',1,None]:
             self.rejects(400,lambda:self.app.accept_invoice_policy(data|{'accepted':value}))
-        self.rejects(409,lambda:self.app.accept_invoice_policy({'acceptanceToken':'forged','accepted':True}))
+        self.rejects(409,lambda:self.app.accept_invoice_policy({'acceptanceToken':'forged','accepted':True,'firstName':'Fahad','lastName':'Ghauri'}))
         with self.app.connect() as db:db.execute('UPDATE invoice_consent_tokens SET expires_at=0')
-        self.rejects(409,lambda:self.app.accept_invoice_policy(data|{'accepted':True}))
-        self.assertEqual(self.http_request('/api/invoices/accept-policy',data|{'accepted':True},origin='https://evil.example')[0],403)
+        self.rejects(409,lambda:self.app.accept_invoice_policy(data|{'accepted':True,'firstName':'Fahad','lastName':'Ghauri'}))
+        self.assertEqual(self.http_request('/api/invoices/accept-policy',data|{'accepted':True,'firstName':'Fahad','lastName':'Ghauri'},origin='https://evil.example')[0],403)
         with self.app.connect() as db:self.assertEqual(db.execute('SELECT count(*) FROM invoice_acceptances').fetchone()[0],0)
 
     def test_acceptance_rejects_invoice_or_policy_changes(self):
         from unittest.mock import patch
         from policy_acceptance import current_policy
         identity=self.invoice();found=self.app.lookup_invoice({'invoiceNumber':'INV-123'},'changes')
-        data={'acceptanceToken':found['acceptanceToken'],'accepted':True}
+        data={'acceptanceToken':found['acceptanceToken'],'accepted':True,'firstName':'Fahad','lastName':'Ghauri'}
         with patch('admin_backend.current_policy',return_value=current_policy()|{'hash':'changed'}):
             self.rejects(409,lambda:self.app.accept_invoice_policy(data))
         self.api('invoices/'+identity,{'balanceCents':3000},'PATCH')
@@ -136,7 +136,7 @@ class GoFlexTests(unittest.TestCase):
         identity=self.invoice()
         def accept(ip):
             session=self.app.lookup_invoice({'invoiceNumber':'INV-123'},'ip-test')
-            return self.app.accept_invoice_policy({'accepted':True,'acceptanceToken':session['acceptanceToken']},ip)
+            return self.app.accept_invoice_policy({'accepted':True,'firstName':'Fahad','lastName':'Ghauri','acceptanceToken':session['acceptanceToken']},ip)
         first=accept('198.51.100.10')
         original=self.api('invoice-acceptances/'+first['acceptanceId'])['_download']['content']
         accept('198.51.100.10')
@@ -157,14 +157,14 @@ class GoFlexTests(unittest.TestCase):
 
     def test_http_ip_capture_ignores_spoofed_json(self):
         self.invoice();found=self.app.lookup_invoice({'invoiceNumber':'INV-123'},'http-ip')
-        status,body,_=self.http_request('/api/invoices/accept-policy',{'acceptanceToken':found['acceptanceToken'],'accepted':True,'ipAddress':'203.0.113.99'})
+        status,body,_=self.http_request('/api/invoices/accept-policy',{'acceptanceToken':found['acceptanceToken'],'accepted':True,'firstName':'Fahad','lastName':'Ghauri','ipAddress':'203.0.113.99'})
         self.assertEqual(status,201)
         with self.app.connect() as db:
             self.assertEqual(db.execute('SELECT ip_address FROM invoice_acceptances WHERE id=?',(json.loads(body)['acceptanceId'],)).fetchone()[0],'127.0.0.1')
 
     def test_legacy_acceptances_migration_does_not_invent_ip(self):
         self.invoice();found=self.app.lookup_invoice({'invoiceNumber':'INV-123'},'old-ip')
-        self.app.accept_invoice_policy({'acceptanceToken':found['acceptanceToken'],'accepted':True},'198.51.100.1')
+        self.app.accept_invoice_policy({'acceptanceToken':found['acceptanceToken'],'accepted':True,'firstName':'Fahad','lastName':'Ghauri'},'198.51.100.1')
         with self.app.connect() as db:db.execute('ALTER TABLE invoice_acceptances DROP COLUMN ip_address')
         server.Application(self.app.database)
         with self.app.connect() as db:self.assertEqual(db.execute('SELECT ip_address FROM invoice_acceptances').fetchone()[0],'')
@@ -180,3 +180,28 @@ class GoFlexTests(unittest.TestCase):
             self.assertEqual(server.acceptance_client_ip('192.0.2.1',{'X-Forwarded-For':'198.51.100.2'}),'192.0.2.1')
         with patch.dict(os.environ,{'GAS_TRUSTED_PROXY_CIDRS':'127.0.0.0/8','GAS_CLIENT_IP_HEADER':'CF-Connecting-IP'}):
             self.assertEqual(server.acceptance_client_ip('127.0.0.1',{'CF-Connecting-IP':'2001:db8::1'}),'2001:db8::1')
+
+    def test_cardholder_required_names_initials_and_immutable_record(self):
+        self.invoice();found=self.app.lookup_invoice({'invoiceNumber':'INV-123'},'cardholder')
+        base={'acceptanceToken':found['acceptanceToken'],'accepted':True}
+        self.rejects(400,lambda:self.app.accept_invoice_policy(base))
+        for first,last in [('', 'Smith'),('John',''),('123','Smith'),('<script>','Smith'),('X'*81,'Smith')]:
+            self.rejects(400,lambda:self.app.accept_invoice_policy(base|{'firstName':first,'lastName':last}))
+        saved=self.app.accept_invoice_policy(base|{'firstName':'  Anne   Marie ','lastName':"O’Connor",'initials':'FORGED'},'198.51.100.1')
+        with self.app.connect() as db:
+            row=db.execute('SELECT first_name,last_name,initials FROM invoice_acceptances WHERE id=?',(saved['acceptanceId'],)).fetchone()
+            self.assertEqual(tuple(row),('Anne Marie','O’Connor','A.O.'))
+        pdf=self.api('invoice-acceptances/'+saved['acceptanceId'])['_download']['content']
+        self.assertIn(b'Cardholder name',pdf);self.assertIn(b'Anne Marie',pdf);self.assertIn(b'A.O.',pdf)
+        self.rejects(409,lambda:self.app.accept_invoice_policy(base|{'firstName':'Other','lastName':'Person'}))
+        self.assertEqual(self.app.accept_invoice_policy(base|{'firstName':'Anne Marie','lastName':'O’Connor'}),saved)
+
+    def test_legacy_name_migration_does_not_invent_initials(self):
+        self.invoice();found=self.app.lookup_invoice({'invoiceNumber':'INV-123'},'legacy-name')
+        saved=self.app.accept_invoice_policy({'acceptanceToken':found['acceptanceToken'],'accepted':True,'firstName':'John','lastName':'Smith'})
+        with self.app.connect() as db:
+            for column in ('first_name','last_name','initials'):db.execute('ALTER TABLE invoice_acceptances DROP COLUMN '+column)
+        server.Application(self.app.database)
+        with self.app.connect() as db:self.assertEqual(tuple(db.execute('SELECT first_name,last_name,initials FROM invoice_acceptances').fetchone()),('','',''))
+        pdf=self.api('invoice-acceptances/'+saved['acceptanceId'])['_download']['content']
+        self.assertIn(b'Not recorded',pdf)

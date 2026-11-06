@@ -28,12 +28,14 @@ def current_policy():
 def receipt_pdf(record):
     """Build a fixed-layout receipt from immutable database values, never the live policy."""
     def ascii_text(value):
-        return str(value).replace('\u2019', "'").replace('\u2018', "'").replace('\u2013', '-').replace('\u2014', '-').encode('ascii', 'replace').decode()
+        return str(value).replace('\u2019', "'").replace('\u2018', "'").replace('\u2013', '-').replace('\u2014', '-').encode('cp1252', 'backslashreplace').decode('cp1252')
     items = [
         'GLOBAL AGILE SERVICES LLC', 'POLICY ACCEPTANCE RECEIPT', '',
         'Accepted via checkbox', 'Invoice number: ' + record['invoice_number'],
         'Policy version: ' + record['policy_version'], 'Accepted at (UTC): ' + record['accepted_at'],
         'Acceptance ID: ' + record['id'],
+        'Cardholder name (self-declared): ' + (' '.join(filter(None, [record.get('first_name'), record.get('last_name')])) or 'Not recorded'),
+        'Initials (generated from entered name): ' + (record.get('initials') or 'Not recorded'),
         'Acceptance IP address: ' + (record.get('ip_address') or 'Not recorded'),
         *(['', 'Distinct IP addresses recorded for this invoice:'] + [f'IP address {i}: {address}' for i, address in enumerate(record['ip_addresses'], 1)] if record.get('ip_addresses') else []),
         '', 'Consent statement:', record['consent_text'], '',
@@ -46,7 +48,7 @@ def receipt_pdf(record):
     for item in items:
         lines.extend(textwrap.wrap(ascii_text(item), width=86, break_long_words=True) or [''])
     pages = [lines[i:i+47] for i in range(0, len(lines), 47)]
-    objects = [b'', b'', b'<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>']
+    objects = [b'', b'', b'<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>']
     kids = []
     for page_number, page_lines in enumerate(pages, 1):
         page_id = len(objects)+1; stream_id = page_id+1; kids.append(f'{page_id} 0 R')
@@ -55,7 +57,7 @@ def receipt_pdf(record):
             escaped = line.replace('\\', '\\\\').replace('(', '\\(').replace(')', '\\)')
             commands.append(('T* ' if i else '') + f'({escaped}) Tj')
         commands.extend(['ET', f'BT /F1 9 Tf 48 35 Td (Page {page_number} of {len(pages)}) Tj ET'])
-        stream = '\n'.join(commands).encode('ascii')
+        stream = '\n'.join(commands).encode('cp1252')
         objects.append(f'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R >> >> /Contents {stream_id} 0 R >>'.encode())
         objects.append(f'<< /Length {len(stream)} >>\nstream\n'.encode()+stream+b'\nendstream')
     objects[0] = b'<< /Type /Catalog /Pages 2 0 R >>'
