@@ -81,7 +81,7 @@ class Application(AdminBackend):
         self.send_code = send_code
         self.admin_lookup = admin_lookup or (lambda dot: lookup_carrier(dot, admin=True))
         self.send_notice = send_notice
-        self.notification_email = os.environ.get('GAS_NOTIFICATION_EMAIL', GMAIL_SENDER)
+        self.notification_email = os.environ.get('GAS_NOTIFICATION_EMAIL', 'boltandbeamconnect@gmail.com')
         self.database.parent.mkdir(parents=True, exist_ok=True)
         key_path = self.database.parent / 'auth.key'
         try:
@@ -375,6 +375,8 @@ def handler_for(app):
                      '/assets/hero-truck-transparent.png': 'assets/hero-truck-transparent.png',
                      '/assets/hero-sequence.js': 'assets/hero-sequence.js',
                      '/assets/workflow.css': 'assets/workflow.css',
+                     '/assets/carrier-intake.css': 'assets/carrier-intake.css',
+                     '/assets/carrier-intake.js': 'assets/carrier-intake.js',
                      '/assets/workflow.js': 'assets/workflow.js',
                      '/assets/hero-truck-blue-orange.mp4': 'assets/hero-truck-blue-orange.mp4',
                      '/assets/hero-truck-blue-orange-poster.jpg': 'assets/hero-truck-blue-orange-poster.jpg'}

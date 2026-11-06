@@ -502,11 +502,23 @@ class AdminBackend:
         return {'ok':True}
 
     def submit_inquiry(self, data):
-        name=text(data,'name',120,True);email=email_value(data);state=text(data,'state',100,True);message=text(data,'message',4000,True)
+        name=text(data,'name',120,True);email=email_value(data);state=text(data,'state',100,True)
+        phone = ''; dot = ''
+        if data.get('intakeType') == 'carrier_callback':
+            phone = text(data,'phone',40,True)
+            if not 10 <= len(re.sub(r'\D', '', phone)) <= 15:
+                raise AdminError(400, 'Enter a phone number with 10 to 15 digits.')
+            no_dot = data.get('noDot') is True
+            dot = '' if no_dot else text(data,'dot',8,True)
+            if not no_dot and not re.fullmatch(r'[0-9]{1,8}', dot):
+                raise AdminError(400, 'Enter a valid USDOT number or select the no-DOT option.')
+            message = 'Carrier callback request\nPhone: '+phone+'\nUSDOT: '+(dot or 'Not yet available')
+        else:
+            message=text(data,'message',4000,True)
         identity=secrets.token_hex(16);reference='GAS-'+secrets.token_hex(4).upper()
         with self.connect() as db:
             db.execute('INSERT INTO service_inquiries (id,reference,name,email,state,message,campaign_source,campaign_name,created_at) VALUES (?,?,?,?,?,?,?,?,?)',(identity,reference,name,email,state,message,text(data,'campaignSource',200),text(data,'campaignName',200),stamp()))
-            self.upsert_lead(db,name,email,'','','','service_inquiry')
+            self.upsert_lead(db,name,email,phone,dot,'','service_inquiry')
         # Persist first: an SMTP outage must never lose the visitor's inquiry.
         notification='failed'
         try:
