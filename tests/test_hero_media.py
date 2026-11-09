@@ -9,6 +9,36 @@ from server import ROOT, handler_for
 
 
 class HeroMediaTests(unittest.TestCase):
+    def test_corrected_truck_image_is_served_to_the_hero(self):
+        path = '/assets/hero-truck-transparent.png'
+        headers, body = self.request(path)
+        self.assertEqual(headers['status'], 200)
+        self.assertEqual(headers['Content-Type'], 'image/png')
+        self.assertEqual(headers['X-Content-Type-Options'], 'nosniff')
+        self.assertEqual(int(headers['Content-Length']), len(body))
+        self.assertEqual(body, (ROOT / path.lstrip('/')).read_bytes())
+        self.assertTrue(body.startswith(b'\x89PNG\r\n\x1a\n'))
+        self.assertEqual(body[25], 6, 'Truck PNG must include its alpha channel')
+        html = self.request('/')[1].decode()
+        self.assertIn('href="' + path + '"', html)
+        # Adding one image must not make other project files downloadable.
+        for blocked in ['/server.py', '/assets/../../server.py',
+                        '/assets/missing.png', '/.gas-data/gas.sqlite3']:
+            self.assertEqual(self.request(blocked)[0]['status'], 404)
+
+    def test_sequence_script_and_original_footage_are_available(self):
+        headers, body = self.request('/assets/hero-sequence.js')
+        self.assertEqual(headers['status'], 200)
+        self.assertEqual(headers['Content-Type'], 'text/javascript; charset=utf-8')
+        self.assertIn(b'function poseAt', body)
+        html = self.request('/')[1].decode()
+        self.assertIn('<video id="handling"', html)
+        self.assertNotIn('foreignObject', html)
+        self.assertIn('src="/assets/hero-truck-blue-orange.mp4"', html)
+        self.assertIn('src="/assets/hero-sequence.js"', html)
+        self.assertIn('id="footage-clip"', html)
+        self.assertIn('id="truck-pose"', html)
+
     def request(self, path, byte_range=None):
         handler = handler_for(None).__new__(handler_for(None))
         handler.path = path
@@ -54,3 +84,4 @@ class HeroMediaTests(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+

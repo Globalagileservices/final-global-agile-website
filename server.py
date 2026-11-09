@@ -5,6 +5,7 @@ Run python server.py. No third-party packages or live-site writes are required.
 import argparse
 import hashlib
 import hmac
+import ipaddress
 import json
 import os
 import re
@@ -23,6 +24,30 @@ from auth_support import (EmailUnavailable, check_password, code_digest,
                           hash_password, send_verification_code, send_text_email)
 from admin_backend import AdminBackend, AdminError
 from configure_email import GMAIL_SENDER
+
+def acceptance_client_ip(peer, headers):
+    """Ignore forwarded addresses unless the immediate proxy is explicitly trusted."""
+    try:
+        remote = ipaddress.ip_address(peer)
+        networks = [ipaddress.ip_network(value.strip()) for value in os.environ.get('GAS_TRUSTED_PROXY_CIDRS', '').split(',') if value.strip()]
+        if not any(remote in network for network in networks):
+            return str(remote)
+        header = os.environ.get('GAS_CLIENT_IP_HEADER', 'X-Forwarded-For')
+        if header.lower() not in ('x-forwarded-for', 'cf-connecting-ip'):
+            return str(remote)
+        raw = headers.get(header, '')
+        if not raw or len(raw) > 2048:
+            return str(remote)
+        chain = [ipaddress.ip_address(value.strip()) for value in raw.split(',')]
+        if header.lower() == 'cf-connecting-ip':
+            return str(chain[0]) if len(chain) == 1 else str(remote)
+        chain.append(remote)
+        while len(chain) > 1 and any(chain[-1] in network for network in networks):
+            chain.pop()
+        return str(chain[-1])
+    except ValueError:
+        return peer
+
 
 ROOT = Path(__file__).resolve().parent
 SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxq81FzoJ_F27hw4codLM8QKp2vTqm3vXKzU1rKEftZ5YHZZruMjuD48D4Df_b44BrCtg/exec'
@@ -81,7 +106,7 @@ class Application(AdminBackend):
         self.send_code = send_code
         self.admin_lookup = admin_lookup or (lambda dot: lookup_carrier(dot, admin=True))
         self.send_notice = send_notice
-        self.notification_email = os.environ.get('GAS_NOTIFICATION_EMAIL', GMAIL_SENDER)
+        self.notification_email = os.environ.get('GAS_NOTIFICATION_EMAIL', 'boltandbeamconnect@gmail.com')
         self.database.parent.mkdir(parents=True, exist_ok=True)
         key_path = self.database.parent / 'auth.key'
         try:
@@ -357,6 +382,9 @@ def handler_for(app):
                     return
             # Explicit static allowlist prevents database/source file downloads.
             files = {'/': 'index.html', '/index.html': 'index.html',
+                     '/no-refund-policy/': 'no-refund-policy/index.html', '/no-refund-policy/index.html': 'no-refund-policy/index.html',
+                     '/faq/': 'faq/index.html', '/faq/index.html': 'faq/index.html',
+                     '/about/': 'about/index.html', '/about/index.html': 'about/index.html',
                      '/verification/': 'verification/index.html',
                      '/verification/index.html': 'verification/index.html',
                      '/assets/verification.css': 'assets/verification.css',
@@ -371,11 +399,25 @@ def handler_for(app):
                      '/request-service/': 'request-service/index.html',
                      '/assets/public-forms.js': 'assets/public-forms.js',
                      '/assets/sign-in.js': 'assets/sign-in.js',
+                     '/assets/hero-truck-clean.png': 'assets/hero-truck-clean.png',
+                     '/assets/hero-truck-transparent.png': 'assets/hero-truck-transparent.png',
+                     '/assets/hero-sequence.js': 'assets/hero-sequence.js',
+                     '/assets/workflow.css': 'assets/workflow.css',
+                     '/assets/carrier-intake.css': 'assets/carrier-intake.css',
+                     '/assets/carrier-intake.js': 'assets/carrier-intake.js',
+                     '/assets/pay-invoice.js': 'assets/pay-invoice.js',
+                     '/assets/pay-invoice.css': 'assets/pay-invoice.css',
+                     '/assets/workflow.js': 'assets/workflow.js',
                      '/assets/hero-truck-blue-orange.mp4': 'assets/hero-truck-blue-orange.mp4',
                      '/assets/hero-truck-blue-orange-poster.jpg': 'assets/hero-truck-blue-orange-poster.jpg'}
             if path in ('/sign-in', '/login', '/login/'):
                 self.send_response(308)
                 self.send_header('Location', '/sign-in/')
+                self.end_headers()
+                return
+            if path in ('/about', '/faq', '/no-refund-policy'):
+                self.send_response(308)
+                self.send_header('Location', path + '/')
                 self.end_headers()
                 return
             if path == '/verification':
@@ -410,7 +452,8 @@ def handler_for(app):
                 body = body[start:end + 1]
             self.send_response(206 if partial else 200)
             types = {'.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8',
-                     '.js': 'text/javascript; charset=utf-8', '.mp4': 'video/mp4', '.jpg': 'image/jpeg'}
+                     '.js': 'text/javascript; charset=utf-8', '.mp4': 'video/mp4', '.jpg': 'image/jpeg',
+                     '.png': 'image/png'}
             self.send_header('Content-Type', types[suffix])
             if suffix == '.mp4':
                 self.send_header('Accept-Ranges', 'bytes')
@@ -468,7 +511,7 @@ def handler_for(app):
             if self.command!='POST':raise ApiError(405,'Method not allowed.')
             if self.path not in ('/api/carrier/verify', '/api/carrier/accounts',
                                  '/api/carrier/confirm-email', '/api/carrier/resend-code',
-                                 '/api/auth/login', '/api/auth/logout', '/api/service-inquiries','/api/staff/accept'):
+                                 '/api/auth/login', '/api/auth/logout', '/api/service-inquiries','/api/staff/accept','/api/invoices/lookup','/api/invoices/accept-policy'):
                 raise ApiError(404, 'Endpoint not found.')
             # Compare against configured origin, or the exact local server address.
             host = self.headers.get('Host', '')
@@ -487,7 +530,11 @@ def handler_for(app):
                     raise ValueError()
             except (ValueError, UnicodeError):
                 raise ApiError(400, 'Invalid form data.') from None
+            if self.path=='/api/invoices/lookup':
+                self.send_json(200,app.lookup_invoice(data,self.client_address[0]));return
             app.throttle(self.client_address[0], self.path)
+            if self.path=='/api/invoices/accept-policy':
+                self.send_json(201,app.accept_invoice_policy(data,acceptance_client_ip(self.client_address[0],self.headers)));return
             if self.path=='/api/service-inquiries':
                 self.send_json(201,app.submit_inquiry(data));return
             if self.path=='/api/staff/accept':
@@ -534,4 +581,5 @@ if __name__ == '__main__':
         pass
     finally:
         server.server_close()
+
 
