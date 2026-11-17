@@ -1,0 +1,10 @@
+/* B: engineered Dispatch Link. No new animation engine or WebGL context. */
+.dispatch-wordmark{position:relative;display:inline-flex;letter-spacing:.15em;line-height:.8;transform:perspective(1800px) rotateX(var(--link-tilt,4deg));transform-origin:50% 100%;transform-style:preserve-3d}
+.dispatch-wordmark>span{position:relative;display:block;font-family:Anton,Impact,sans-serif;font-weight:400;-webkit-text-stroke:.002em currentColor;text-shadow:.003em .003em 0 var(--bevel),.006em .006em 0 var(--bevel),.009em .009em 0 var(--bevel),.012em .012em 0 var(--bevel),.016em .016em 0 var(--side),.021em .021em .004em var(--shade)}
+.dispatch-rig{color:#f37818;--bevel:#cf5f12;--side:#ad4b10;--shade:#713b2526}
+.dispatch-verge{color:#2f63ff;--bevel:#254fd0;--side:#1e3c99;--shade:#152d6c26}
+.dispatch-wordmark>span::after{content:attr(data-word);position:absolute;inset:0;color:transparent;background:linear-gradient(112deg,transparent 30%,#ffffffa0 45%,#fff 49%,#ffffff60 53%,transparent 66%);background-size:250% 100%;background-position:var(--link-shine,85%) 0;background-clip:text;-webkit-background-clip:text;text-shadow:none;-webkit-text-stroke:0;pointer-events:none}
+.dispatch-link{position:absolute;width:.25em;height:.1em;left:var(--link-joint,0px);top:49%;overflow:visible;fill:#2f63ff;stroke:#2f63ff;stroke-width:3;transform:translateX(-50%)}
+.dispatch-link .link-track{fill:none;stroke:#254fd0;opacity:.6}
+.dispatch-link .link-pulse{fill:none;stroke:#fff;stroke-width:4;stroke-dasharray:18 130;stroke-dashoffset:var(--link-pulse,18);opacity:var(--link-pulse-opacity,0)}
+@media(prefers-reduced-motion:reduce){.dispatch-wordmark{transform:none}.dispatch-wordmark>span::after,.dispatch-link .link-pulse{display:none}}

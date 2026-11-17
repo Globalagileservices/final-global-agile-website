@@ -19,3 +19,9 @@ node previews/rigverge-hero/tests/hero-compositor.cjs
 ```
 
 Reference inspection: Animester backup README, manifest, example index, short study and Hero Animations 012 Repetitive Typography src/js/index.js. It is not an exact match for this hero. No replacement animation or demo video was selected or used; the existing hero is the baseline.
+
+## Selected B: Dispatch Link moving mock
+
+The index now shows orange RIG (#f37818) and blue VERGE (#2f63ff), opacity .4, tracking .15em, lowered toward bumper level with the original white-area clip. CSS layered bevel and perspective provide a 3D-style appearance (not a true extruded WebGL model). The small bridge between G/V has one scroll-driven pulse, and the faces have a restrained highlight sweep and slight perspective change. Reverse scroll reverses these effects. No autonomous perpetual wobble; reduced motion disables decorative movement.
+
+The original hero controller and video/sprite bytes remain unchanged. Only assets/dispatch-link.css and assets/dispatch-link.js implement the decoration. No production/root website changes. Baseline remains available.
