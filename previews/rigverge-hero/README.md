@@ -35,3 +35,7 @@ User selected the earlier all-blue glossy bubble screenshot, replacing the Dispa
 
 ## Bubble 2: 20% larger
 Wordmark width and height are exactly 1.2 times Bubble 1. Bottom anchor stays 0.05 truck heights above the road: height 1.224H, top road minus 1.274H. Tracking, texture, colors, controller and media unchanged. Badge BUBBLE 2 +20%; asset query bubble2.
+
+
+## Bubble 3: another 20% larger
+Width and height scale 1.2 times Bubble 2 (1.44 times Bubble 1). Height 1.4688H, top road minus 1.5188H, preserving bottom gap 0.05H. Tracking ratio, blue texture, truck and scroll unchanged. Cache version bubble3.
