@@ -1,0 +1,4 @@
+@font-face{font-family:RigBubble;src:url('/assets/lilita-one.ttf') format('truetype');font-display:swap;font-weight:400}
+#letters{top:calc(var(--edge-px) - var(--bubble-truck-height,180px)*1.5188);bottom:auto;height:calc(var(--bubble-truck-height,180px)*1.4688);width:var(--bubble-width,1200px);opacity:1;line-height:1;font-size:initial}
+.bubble-wordmark{display:block;width:100%;height:100%;overflow:visible;pointer-events:none}
+#bubble-text{font-family:RigBubble,Arial,sans-serif;font-weight:400;font-size:220px;letter-spacing:.05em}

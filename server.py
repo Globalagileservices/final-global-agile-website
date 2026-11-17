@@ -402,6 +402,10 @@ def handler_for(app):
                      '/assets/hero-truck-clean.png': 'assets/hero-truck-clean.png',
                      '/assets/hero-truck-transparent.png': 'assets/hero-truck-transparent.png',
                      '/assets/hero-sequence.js': 'assets/hero-sequence.js',
+                     '/assets/bubble-wordmark.css': 'assets/bubble-wordmark.css',
+                     '/assets/bubble-wordmark.js': 'assets/bubble-wordmark.js',
+                     '/assets/lilita-one.ttf': 'assets/lilita-one.ttf',
+                     '/assets/Lilita-One-OFL.txt': 'assets/Lilita-One-OFL.txt',
                      '/assets/workflow.css': 'assets/workflow.css',
                      '/assets/carrier-intake.css': 'assets/carrier-intake.css',
                      '/assets/carrier-intake.js': 'assets/carrier-intake.js',
@@ -453,7 +457,7 @@ def handler_for(app):
             self.send_response(206 if partial else 200)
             types = {'.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8',
                      '.js': 'text/javascript; charset=utf-8', '.mp4': 'video/mp4', '.jpg': 'image/jpeg',
-                     '.png': 'image/png'}
+                     '.png': 'image/png', '.ttf': 'font/ttf', '.txt': 'text/plain; charset=utf-8'}
             self.send_header('Content-Type', types[suffix])
             if suffix == '.mp4':
                 self.send_header('Accept-Ranges', 'bytes')
