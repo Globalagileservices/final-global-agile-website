@@ -8,3 +8,13 @@
 .dispatch-link .link-track{fill:none;stroke:#254fd0;opacity:.6}
 .dispatch-link .link-pulse{fill:none;stroke:#fff;stroke-width:4;stroke-dasharray:18 130;stroke-dashoffset:var(--link-pulse,18);opacity:var(--link-pulse-opacity,0)}
 @media(prefers-reduced-motion:reduce){.dispatch-wordmark{transform:none}.dispatch-wordmark>span::after,.dispatch-link .link-pulse{display:none}}
+
+/* B2: visible machined faces and deeper extrusion, still inside parent opacity .4. */
+.dispatch-wordmark>span{background:linear-gradient(180deg,var(--face-light) 0%,var(--face) 14%,var(--face) 48%,var(--bevel) 49%,var(--face) 53%,var(--face) 82%,var(--bevel) 100%);background-clip:text;-webkit-background-clip:text;color:transparent;-webkit-text-stroke:.004em var(--bevel);paint-order:stroke fill;text-shadow:none;filter:drop-shadow(.009em .009em 0 var(--bevel)) drop-shadow(.009em .009em 0 var(--bevel)) drop-shadow(.009em .009em 0 var(--side)) drop-shadow(.009em .009em 0 var(--side)) drop-shadow(.012em .012em .008em var(--shade))}
+.dispatch-rig{--face:#f37818;--face-light:#ffd4ac}
+.dispatch-verge{--face:#2f63ff;--face-light:#bdcaff}
+.dispatch-wordmark>span::before{content:attr(data-word);position:absolute;inset:0;color:transparent;-webkit-text-stroke:.002em #ffffffb0;transform:translate(-.005em,-.005em);pointer-events:none}
+.dispatch-link{width:.43em;height:.16em;top:17%;stroke-width:5;filter:drop-shadow(.008em .008em 0 #193b95)}
+.dispatch-link .link-track{opacity:1;stroke:#2f63ff;stroke-width:6;stroke-linejoin:bevel}
+.dispatch-link .link-pulse{stroke-width:5}
+.dispatch-build{position:absolute;top:30px;right:24px;z-index:25;font:10px 'JetBrains Mono',monospace;letter-spacing:.06em;border:1px solid #d9dce6;background:#fff;color:#4a5568;padding:8px 10px;pointer-events:none}
