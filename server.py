@@ -574,7 +574,7 @@ if __name__ == '__main__':
     database = os.environ.get('GAS_DATABASE_PATH', str(ROOT / '.gas-data' / 'gas.sqlite3'))
     app = Application(database)
     server = ThreadingHTTPServer((args.bind, args.port), handler_for(app))
-    print(f'Global Agile Services: http://{args.bind}:{args.port}', flush=True)
+    print(f'RigVerge: http://{args.bind}:{args.port}', flush=True)
     try:
         server.serve_forever()
     except KeyboardInterrupt:

@@ -36,8 +36,8 @@ class EmailUnavailable(Exception):
 
 
 def send_verification_code(email, code):
-    return send_text_email(email, 'Your Global Agile Services verification code',
-                           'Your Global Agile Services verification code is: ' + code +
+    return send_text_email(email, 'Your RigVerge verification code',
+                           'Your RigVerge verification code is: ' + code +
                            '\n\nThis code expires in 10 minutes. Do not share it.\n'
                            'If you did not request this code, you can ignore this email.')
 
@@ -56,7 +56,7 @@ def send_text_email(email, subject, body):
     password = setting('GAS_SMTP_PASSWORD')
     sender = setting('GAS_EMAIL_FROM')
     if not all((host, username, password, sender)):
-        raise EmailUnavailable('Email verification is not configured yet. Please contact Global Agile Services.')
+        raise EmailUnavailable('Email verification is not configured yet. Please contact RigVerge.')
     try:
         port = int(setting('GAS_SMTP_PORT', '587'))
         message = EmailMessage()

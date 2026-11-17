@@ -188,6 +188,8 @@ class AdminBackend:
             for column in ('first_name', 'last_name', 'initials'):
                 if column not in {row[1] for row in db.execute('PRAGMA table_info(invoice_acceptances)')}:
                     db.execute("ALTER TABLE invoice_acceptances ADD COLUMN " + column + " TEXT NOT NULL DEFAULT ''")
+            if 'issuer_name' not in {row[1] for row in db.execute('PRAGMA table_info(invoice_acceptances)')}:
+                db.execute("ALTER TABLE invoice_acceptances ADD COLUMN issuer_name TEXT NOT NULL DEFAULT 'Global Agile Services LLC'")
             db.execute('CREATE TABLE IF NOT EXISTS invoice_lookup_limits (client TEXT PRIMARY KEY, window_start INTEGER NOT NULL, attempts INTEGER NOT NULL)')
 
     def admin_actor(self, token):
@@ -506,9 +508,9 @@ class AdminBackend:
                 raise AdminError(409, 'This acceptance was already saved with another name. Fetch the invoice again.')
             if not record:
                 identity = secrets.token_hex(16)
-                db.execute('INSERT INTO invoice_acceptances (id,token_hash,invoice_id,invoice_number,policy_version,policy_hash,policy_text,consent_text,accepted_at,checkout_url,ip_address,first_name,last_name,initials) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
+                db.execute('INSERT INTO invoice_acceptances (id,token_hash,invoice_id,invoice_number,policy_version,policy_hash,policy_text,consent_text,accepted_at,checkout_url,ip_address,first_name,last_name,initials,issuer_name) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
                     (identity, digest, row['id'], row['invoice_number'], pending['policy_version'],
-                     pending['policy_hash'], pending['policy_text'], CONSENT, stamp(), goflex_url(row['checkout_url']), address, first_name, last_name, initials))
+                     pending['policy_hash'], pending['policy_text'], CONSENT, stamp(), goflex_url(row['checkout_url']), address, first_name, last_name, initials, 'RigVerge LLC'))
                 record = one(db, 'SELECT * FROM invoice_acceptances WHERE id=?', (identity,))
         return {'acceptanceId': record['id'], 'acceptedAt': record['accepted_at'], 'checkoutUrl': record['checkout_url']}
 
@@ -637,7 +639,7 @@ class AdminBackend:
                     if role not in ('employee','sub_admin'): raise AdminError(400,'Choose employee or sub-admin.')
                     if rows(db,"SELECT id FROM accounts WHERE email=? AND role='admin'",(email,)): raise AdminError(403,'A full administrator cannot be reassigned through staff invites.')
                     token=secrets.token_urlsafe(32);url=origin+'/invite/?token='+quote(token)
-                    try: self.send_notice(email,'Global Agile Services staff invitation','You have been invited as '+role.replace('_',' ')+'.\nOpen this link within 24 hours to set or confirm your account password:\n'+url+'\n\nIf you did not expect this invitation, ignore it.')
+                    try: self.send_notice(email,'RigVerge staff invitation','You have been invited as '+role.replace('_',' ')+'.\nOpen this link within 24 hours to set or confirm your account password:\n'+url+'\n\nIf you did not expect this invitation, ignore it.')
                     except EmailUnavailable as error: raise AdminError(503,str(error)) from None
                     db.execute('DELETE FROM staff_invites WHERE email=?',(email,))
                     db.execute('INSERT INTO staff_invites VALUES (?,?,?,?,?,?,?)',(hashlib.sha256(token.encode()).hexdigest(),email,name,role,json.dumps(permissions),int(time.time())+86400,stamp()))

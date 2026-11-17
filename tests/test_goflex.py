@@ -205,3 +205,22 @@ class GoFlexTests(unittest.TestCase):
         with self.app.connect() as db:self.assertEqual(tuple(db.execute('SELECT first_name,last_name,initials FROM invoice_acceptances').fetchone()),('','',''))
         pdf=self.api('invoice-acceptances/'+saved['acceptanceId'])['_download']['content']
         self.assertIn(b'Not recorded',pdf)
+
+    def test_rebrand_preserves_historical_issuer_and_policy(self):
+        identity=self.invoice()
+        session=self.app.lookup_invoice({'invoiceNumber':'INV-123'},'rebrand')
+        saved=self.app.accept_invoice_policy({'acceptanceToken':session['acceptanceToken'],'accepted':True,'firstName':'John','lastName':'Smith'})
+        with self.app.connect() as db:
+            record=db.execute('SELECT issuer_name FROM invoice_acceptances WHERE id=?',(saved['acceptanceId'],)).fetchone()
+            self.assertEqual(record[0],'RigVerge LLC')
+        pdf=self.api('invoice-acceptances/'+saved['acceptanceId'])['_download']['content']
+        self.assertIn(b'RIGVERGE LLC',pdf)
+        with self.app.connect() as db:
+            db.execute('UPDATE invoice_acceptances SET policy_text=?,policy_hash=?',('Original accepted policy','original-hash'))
+            db.execute('ALTER TABLE invoice_acceptances DROP COLUMN issuer_name')
+        server.Application(self.app.database)
+        with self.app.connect() as db:
+            self.assertEqual(tuple(db.execute('SELECT issuer_name,policy_text,policy_hash FROM invoice_acceptances').fetchone()),('Global Agile Services LLC','Original accepted policy','original-hash'))
+        old_pdf=self.api('invoice-acceptances/'+saved['acceptanceId'])['_download']['content']
+        self.assertIn(b'GLOBAL AGILE SERVICES LLC',old_pdf)
+        self.assertNotIn(b'RIGVERGE LLC',old_pdf)

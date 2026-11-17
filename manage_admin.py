@@ -31,7 +31,7 @@ def create_admin_account(app, email, password, read_code):
         raise ApiError(400, 'Choose a password containing 12 to 128 characters.')
     token = secrets.token_urlsafe(32)
     token_hash = hashlib.sha256(token.encode()).hexdigest()
-    record = {'businessName': 'Global Agile Services', 'dotNumber': '', 'mcNumber': '', 'address': ''}
+    record = {'businessName': 'RigVerge', 'dotNumber': '', 'mcNumber': '', 'address': ''}
     with app.connect() as db:
         db.execute('INSERT INTO verifications VALUES (?,?,?,NULL)',
                    (token_hash, json.dumps(record), int(time.time()) + 900))
@@ -59,7 +59,7 @@ def create_admin_account(app, email, password, read_code):
 
 
 def main():
-    print('Global Agile Services / Admin account setup')
+    print('RigVerge / Admin account setup')
     email = (input('Admin email [' + GMAIL_SENDER + ']: ').strip() or GMAIL_SENDER).lower()
     if len(email) > 254 or not EMAIL_RE.fullmatch(email):
         raise SystemExit('Enter a valid email address.')

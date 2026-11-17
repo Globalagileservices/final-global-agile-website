@@ -30,7 +30,7 @@ def receipt_pdf(record):
     def ascii_text(value):
         return str(value).replace('\u2019', "'").replace('\u2018', "'").replace('\u2013', '-').replace('\u2014', '-').encode('cp1252', 'backslashreplace').decode('cp1252')
     items = [
-        'GLOBAL AGILE SERVICES LLC', 'POLICY ACCEPTANCE RECEIPT', '',
+        record.get('issuer_name', 'Global Agile Services LLC').upper(), 'POLICY ACCEPTANCE RECEIPT', '',
         'Accepted via checkbox', 'Invoice number: ' + record['invoice_number'],
         'Policy version: ' + record['policy_version'], 'Accepted at (UTC): ' + record['accepted_at'],
         'Acceptance ID: ' + record['id'],

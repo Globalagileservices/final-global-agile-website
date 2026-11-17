@@ -1,4 +1,4 @@
-# Final Global Agile Services Website
+# Final RigVerge Website
 
 Standalone frontend with a carrier lookup and registration backend. No npm setup is required.
 

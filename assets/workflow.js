@@ -6,7 +6,7 @@
   const track=root.querySelector('.gas-track'),pin=root.querySelector('.gas-pin'),gallery=root.querySelector('.gas-gallery');
   const cards=Array.from(root.querySelectorAll('.gas-document')),fills=Array.from(root.querySelectorAll('.gas-segment span'));
   const label=root.querySelector('.gas-current-label'),count=root.querySelector('.gas-current-count'),live=root.querySelector('.gas-live'),bar=root.querySelector('.gas-segments');
-  const labels=['Negotiation','Carrier approval','Load booking','Pickup & BOL','Delivery & POD','Factoring route','Carrier payment','GAS dispatch fee'];
+  const labels=['Negotiation','Carrier approval','Load booking','Pickup & BOL','Delivery & POD','Factoring route','Carrier payment','RIG dispatch fee'];
   const reduced=window.matchMedia?window.matchMedia('(prefers-reduced-motion:reduce)'):{matches:false};
   let current=0,target=0,stepPixels=550,cardWidth=300,gap=342,width=736,active=-1,raf=0,trackTop=0;
   const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
