@@ -27,3 +27,7 @@ The index now shows orange RIG (#f37818) and blue VERGE (#2f63ff), opacity .4, t
 The original hero controller and video/sprite bytes remain unchanged. Only assets/dispatch-link.css and assets/dispatch-link.js implement the decoration. No production/root website changes. Baseline remains available.
 
 B2 increases visible bevel depth, adds machined face shading and moves the G/V bridge above the container occlusion area. Top-right B2 DISPATCH LINK identifies the loaded build. CSS/JS references are versioned to avoid stale assets.
+
+## Bubble 1 (currently selected)
+
+User selected the earlier all-blue glossy bubble screenshot, replacing the Dispatch Link direction for the current index. Rounded Lilita One font is bundled, with SVG gradient/specular lighting for a live 3D-style texture. This is not a true 3D mesh. Letter spacing .05em; blue-only saturated finish follows selected image. Letter top is 7% of truck height above the loaded truck top; bottom sits 5% of truck height above the road. Calculated from existing final driving poseAt(4), actual font ink metrics and overlay scale, not fixed viewport coordinates. White-area clipping remains. Old Dispatch Link assets/tests remain available as prior work but are not loaded by index. No site integration.
