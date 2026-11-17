@@ -1,6 +1,6 @@
 # RigVerge hero name preview
 
-Isolated current truck hero. Only the background text changes from Global Agile Services to RigVerge. Font, size, color, layering, motion controller and media are unchanged. The main website index.html is untouched.
+Isolated current truck hero. Background text is RIGVERGE, with font size increased exactly 10% (desktop 280→308 units; portrait/mobile 150→165 units), opacity set to 0.75, and bottom clearance raised from 16 to 32 units. A stationary clip window follows the existing road boundary and prevents text from painting over the black panel. Font family, blue color, motion controller and media are unchanged. The main website index.html is untouched.
 
 Run from repository root in Android Termux:
 
